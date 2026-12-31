@@ -42,6 +42,7 @@ Open the app's web link in the phone's browser, open the browser menu and pick *
 | `metric.js` | Smallest and largest hole for each metric thread, from Table 12 |
 | `outside.js` | Outside metric thread sizes, from Table 13 |
 | `balax.js` | Drills for cutting and forming taps, from the Balax charts |
+| `fixes.html`, `fixes.js` | Symptom to fix. Not finished, so the app does not link to it yet |
 | `drills.js` | Drill and tap sizes, copied from my Starrett card |
 | `sw.js` | Saves a copy on the phone so it works with no signal |
 | `manifest.webmanifest` | The app's name and icon for the Home Screen |
