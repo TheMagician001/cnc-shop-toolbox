@@ -10,7 +10,10 @@ Designed by Ricardo Pimentel, a working machinist. **Vibe coded** with Claude.
 - Solves triangles without a square corner
 - Handles common shop jobs
 - Works out the Z move to change a countersink diameter
-- Turns surface speed into spindle RPM
+- Turns surface speed into spindle RPM, and back
+- Works out table feed and feed per tooth
+- Gives hex sizes from flats or corners, with the X and Y of every corner
+- Checks true position, with bonus tolerance
 - Looks up tap drills for inch, metric and pipe threads
 - Shows go and no-go pin sizes, and which drills will pass them
 - Switches metric threads between millimeters and inches
@@ -28,11 +31,12 @@ Download the files and open `index.html` in a browser. It works without internet
 | File | Job |
 | --- | --- |
 | `index.html` | The page, its styling and its buttons |
-| `trig.js` | The triangle math |
+| `trig.js` | The triangle math and the shop jobs |
 | `threads.js` | Smallest and largest hole for each thread, from Table 3 |
 | `forming.js` | Drill sizes for forming taps, from the Engineers Black Book |
 | `metric.js` | Smallest and largest hole for each metric thread, from Table 12 |
 | `outside.js` | Outside metric thread sizes, from Table 13 |
+| `balax.js` | Drills for cutting and forming taps, from the Balax charts |
 | `drills.js` | Drill and tap sizes, copied from my Starrett card |
 
 ## Please note
