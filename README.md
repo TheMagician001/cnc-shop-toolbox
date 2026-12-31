@@ -14,6 +14,7 @@ Designed by Ricardo Pimentel, a working machinist. **Vibe coded** with Claude.
 - Looks up tap drills for inch, metric and pipe threads
 - Shows go and no-go pin sizes, and which drills will pass them
 - Switches metric threads between millimeters and inches
+- Gives outside metric thread sizes for lathe work, classes 6g and 4g6g
 - Works out percent of thread for cutting and forming taps
 - Finds the closest number, letter or fraction drill to a size
 - Shows the steps, so you can see why the answer is right
@@ -31,6 +32,7 @@ Download the files and open `index.html` in a browser. It works without internet
 | `threads.js` | Smallest and largest hole for each thread, from Table 3 |
 | `forming.js` | Drill sizes for forming taps, from the Engineers Black Book |
 | `metric.js` | Smallest and largest hole for each metric thread, from Table 12 |
+| `outside.js` | Outside metric thread sizes, from Table 13 |
 | `drills.js` | Drill and tap sizes, copied from my Starrett card |
 
 ## Please note
