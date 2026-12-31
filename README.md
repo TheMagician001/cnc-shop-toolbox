@@ -9,6 +9,12 @@ Designed by Ricardo Pimentel, a working machinist. **Vibe coded** with Claude.
 - Solves triangles with a square corner
 - Solves triangles without a square corner
 - Handles common shop jobs
+- Works out the Z move to change a countersink diameter
+- Turns surface speed into spindle RPM
+- Looks up tap drills for inch, metric and pipe threads
+- Shows go and no-go pin sizes, and which drills will pass them
+- Works out percent of thread for cutting and forming taps
+- Finds the closest number, letter or fraction drill to a size
 - Shows the steps, so you can see why the answer is right
 
 ## How to run it
@@ -21,6 +27,8 @@ Download the files and open `index.html` in a browser. It works without internet
 | --- | --- |
 | `index.html` | The page, its styling and its buttons |
 | `trig.js` | The triangle math |
+| `threads.js` | Smallest and largest hole for each thread, from Table 3 |
+| `drills.js` | Drill and tap sizes, copied from my Starrett card |
 
 ## Please note
 

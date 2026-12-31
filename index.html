@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Shop trig calculator</title>
-<meta name="claude:search" content="A trigonometry calculator for machinists, made for a phone. Tap the side or angle you know on the triangle picture, type it on a big keypad, and it solves the rest and shows each step and why it works. Includes right triangles, triangles without a square corner, bolt circles, hole-to-hole distance, drill points and hexes. Layout-dye blue with scribed lines.">
+<title>CNC Shop Toolbox</title>
+<meta name="claude:search" content="A calculator for machinists, made for a phone. Tap the side or angle you know on the triangle picture, type it on a big keypad, and it solves the rest and shows each step and why it works. Includes right triangles, triangles without a square corner, bolt circles, hole-to-hole distance, surface speed to RPM, countersink depth compensation, drill points and hexes. A drill and tap section looks up tap drills for inch, metric and pipe threads, and finds the closest number, letter or fraction drill to a size. Layout-dye blue with scribed lines.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap">
 <style>
@@ -20,25 +20,29 @@ h1{font-size:19px;line-height:1.25;margin:12px 0 0;font-weight:600}
 #pic svg{display:block;width:100%;max-width:470px;margin:auto}
 #pic .chip{cursor:pointer}
 #say{min-height:56px;padding:4px 0 12px;text-align:center;font-size:17px}#say b{display:block;font-size:34px;line-height:1.1;color:var(--ans);font-weight:700}
+#type{display:flex;align-items:center;min-height:52px;background:#fff;color:#14205f;border-radius:4px;padding:0 14px;font-size:25px;font-weight:700}#type small{font-weight:500;font-size:17px;color:#50546e}
+#hits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-top:8px;min-height:52px}#hits button{min-height:44px;background:#ffffff24;color:#fff;border-radius:4px;padding:4px}#hits button[aria-pressed=true]{background:var(--ans);color:#14205f}
+#how,#pc{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-top:6px}#pc{grid-template-columns:repeat(4,1fr)}#how.four{grid-template-columns:1.5fr 1.5fr 1fr 1fr}#how button,#pc button{padding:4px;min-height:44px;background:#ffffff1c;color:#fff;border-radius:4px}#how button[aria-pressed=true],#pc button[aria-pressed=true]{background:#fff;color:var(--dye)}#say p{margin:4px 0 0}#pins{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}#pins span{border:1px solid #ffffff60;border-radius:4px;padding:4px;font-size:15px}#pins b{font-size:22px;color:#fff}.old{background:#ffe08a;color:#3a2a00;border-radius:4px;padding:8px 10px}
 #say .b{background:#ffffff24;color:#fff;margin-top:8px}
 .b{min-height:44px;padding:0 14px;border-radius:4px;background:var(--key)}
 #jobs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:12px 0}#jobs button{min-height:48px;background:#ffffff1c;color:#fff;border-radius:4px;padding:4px 8px}#jobs button[aria-pressed=true]{background:#fff;color:var(--dye)}
 .fl{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:46px;background:none;color:#fff;border-bottom:1px solid #ffffff40;padding:0 8px;font-size:17px}.fl b{font-size:21px;min-width:3ch;text-align:right}.fl.on{background:#fff;color:var(--dye)}
 </style>
-<main id="top"><section id="dye"><div class="w"><nav aria-label="Kind of problem"><button id="m-right">Square corner</button><button id="m-any">No square corner</button><button id="m-job">Shop jobs</button></nav><h1 id="ask"></h1><div id="pic"></div><div id="say" aria-live="polite"></div></div></section>
+<main id="top"><section id="dye"><div class="w"><nav aria-label="Kind of problem"><button id="m-right">Square corner</button><button id="m-any">No square corner</button><button id="m-job">Shop jobs</button><button id="m-card">Drills and taps</button></nav><h1 id="ask"></h1><div id="pic"></div><div id="say" aria-live="polite"></div></div></section>
 <style>
 #kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:8px 0;max-width:470px;margin:auto}#kp button{min-height:48px;background:var(--key);border-radius:4px;font-size:22px}#kp .s{font-size:16px}
 #why h2{font-size:24px;line-height:1.15;margin:18px 0 4px}.st{border-top:1px solid var(--ln);padding:14px 0}.st h3{margin:0 0 6px;font-size:19px;display:flex;justify-content:space-between;gap:12px}.st h3 span{color:var(--act)}
+.row{cursor:pointer}.row:hover{background:var(--key)}.row.on{background:var(--key);font-weight:700}.row button{background:none;padding:6px 0;text-align:left;min-height:32px;font-size:17px}
 .st ol{margin:0 0 8px;padding-left:22px;font-size:18px}.st p{margin:0 0 8px;max-width:64ch;color:var(--soft)}
 .ks{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:15px;color:var(--soft)}.ks kbd{font:600 15px Barlow,sans-serif;background:var(--key);color:var(--ink);padding:5px 9px;border-radius:3px}
 #fig svg{display:block;width:100%;max-width:420px;margin:6px auto}
 table{width:100%;border-collapse:collapse;font-size:17px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--ln)}th:first-child,td:first-child{text-align:left}
-#tips{padding-bottom:40px;color:var(--soft)}
+#tips,#ctips{padding-bottom:40px;color:var(--soft)}
 @media(min-width:860px){#top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100vh}#dye{grid-row:1/3}#keys{align-self:start}}
 </style>
 <div id="keys" class="w"><div id="kp"></div></div>
-<section id="why" class="w"><div id="fig"></div><div id="steps"></div><p id="tips">Fractions work: type 3/8, or 1-1/2 for one and a half. For degrees and minutes, type 30-15. If your own calculator disagrees, check that it is set to DEG. Some calculators want sin, cos or √ pressed before the number instead of after.</p></section></main>
-<script src="trig.js"></script>
+<section id="why" class="w"><div id="fig"></div><div id="steps"></div><p id="tips">Fractions work: type 3/8, or 1-1/2 for one and a half. For degrees and minutes, type 30-15. If your own calculator disagrees, check that it is set to DEG. Some calculators want sin, cos or √ pressed before the number instead of after.</p><p id="ctips" hidden></p></section></main>
+<script src="trig.js"></script><script src="drills.js"></script><script src="threads.js"></script>
 <script>{
 const { f, parse, dms, JOBS } = TR, $ = i => document.getElementById(i), KEY = 'shop-trig-1';
 const SH = {
@@ -47,6 +51,9 @@ const SH = {
 const NAME = { right: { a: 'Upright', b: 'Bottom', c: 'Long side', A: 'Bottom angle', B: 'Top angle' } };
 let S; try { S = JSON.parse(localStorage.getItem(KEY)); } catch { }
 if (!S || !S.right) S = { mode: 'right', right: { in: { b: '4', a: '3' }, ord: ['b', 'a'], on: 'b' }, any: { in: {}, ord: [], on: 'a' }, job: { on: 'hole', in: {}, f: {} }, alt: false };
+if (!S.card) S.card = { on: 'inch', in: { inch: '1/2-13', metric: '6-1', pipe: '1/4-18', drill: '.421' } };
+if (!S.card.how) { S.card.how = 'cut'; S.card.pct = 75; }
+if (!S.card.cls) S.card.cls = '2B';
 let fresh = true;
 const isA = k => /^[ABC]$/.test(k), cur = () => S[S.mode];
 const jIn = () => { const j = S.job; if (!j.in[j.on]) j.in[j.on] = Object.fromEntries(JOBS[j.on].fields.map(x => [x[0], x[2]])); if (!j.f[j.on]) j.f[j.on] = JOBS[j.on].fields[0][0]; return j.in[j.on]; };
@@ -54,7 +61,8 @@ function known() { const c = cur(), o = {}; c.ord.forEach(k => { const v = parse
 const deg = (k, v) => isA(k) ? f(v) + '°' : f(v);
 function draw() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { }
-  ['right', 'any', 'job'].forEach(m => $('m-' + m).setAttribute('aria-pressed', S.mode === m)); $('fig').innerHTML = '';
+  ['right', 'any', 'job', 'card'].forEach(m => $('m-' + m).setAttribute('aria-pressed', S.mode === m)); $('fig').innerHTML = ''; $('tips').hidden = S.mode === 'card'; $('ctips').hidden = S.mode !== 'card';
+  if (S.mode === 'card') return drawCard();
   if (S.mode === 'job') return drawJob();
   const m = S.mode, s = SH[m], c = cur(), k = known(), r = m === 'right' ? TR.right(k) : TR.any(k, S.alt); $('ask').textContent = s.ask;
   $('pic').innerHTML = `<svg viewBox="0 0 360 280"><path d="${s.tri}" fill="#ffffff14" stroke="#e6e9ff" stroke-width="2.5" stroke-linejoin="round"/><path d="${s.ex}" fill="none" stroke="#e6e9ff" stroke-width="1.5"/>` + Object.entries(s.ch).map(([q, [n, x, y]]) => { const given = q in c.in && c.in[q] !== '', on = c.on === q, val = given ? c.in[q] + (isA(q) ? '°' : '') : r.v && !r.err ? deg(q, r.v[q]) : '', w = isA(q) ? 88 : 94; const fill = given ? '#fff' : val ? '#8df5c4' : '#2434a8', ink = given || val ? '#14205f' : '#fff';
@@ -81,13 +89,76 @@ function ratio(v) {
 function scale(v) { const A = v.A * Math.PI / 180, C = [v.b * Math.cos(A), v.b * Math.sin(A)], x0 = Math.min(0, C[0]), x1 = Math.max(v.c, C[0]), k = Math.min(250 / (x1 - x0), 200 / C[1]), X = x => 50 + (x - x0) * k + (250 - (x1 - x0) * k) / 2, H = C[1] * k + 34, Y = y => H - y * k; return `<svg viewBox="0 0 360 ${H + 26}" role="img" aria-label="Your triangle drawn to scale"><path d="M${X(0)} ${Y(0)}H${X(v.c)}L${X(C[0])} ${Y(C[1])}Z" fill="#c9d0ff" stroke="#2434a8" stroke-width="2"/>${T(X(0), Y(0) + 19, 'A')}${T(X(v.c), Y(0) + 19, 'B')}${T(X(C[0]), Y(C[1]) - 8, 'C')}</svg><p style="text-align:center;margin:0">Drawn to scale. Does it look like the print?</p>`; }
 function drawJob() {
   const j = S.job, J = JOBS[j.on], v = jIn(); $('ask').textContent = J.about;
-  $('pic').innerHTML = `<div id="jobs">${Object.entries(JOBS).map(([k, x]) => `<button data-j="${k}" aria-pressed="${k === j.on}">${x.name}</button>`).join('')}</div>` + J.fields.map(([k, n, , a]) => `<button class="fl${j.f[j.on] === k ? ' on' : ''}" data-f="${k}">${n}<b>${v[k] || '_'}${a && v[k] ? '°' : ''}</b></button>`).join('');
+  $('pic').innerHTML = `<div id="jobs">${Object.entries(JOBS).map(([k, x]) => `<button data-j="${k}" aria-pressed="${k === j.on}">${x.name}</button>`).join('')}</div>` + J.fields.map(([k, n, , a]) => `<button class="fl${j.f[j.on] === k ? ' on' : ''}" data-f="${k}">${n}<b>${v[k] || '_'}${a && v[k] ? '°' : ''}</b></button>`).join('') + (J.picks ? `<div id="pc">${J.picks[1].map(p => `<button data-q="${p}" aria-pressed="${v[J.picks[0]] === p}">${p}°</button>`).join('')}</div>` : '');
+  $('pic').querySelectorAll('[data-q]').forEach(b => b.onclick = () => { v[J.picks[0]] = b.dataset.q; j.f[j.on] = J.fields[0][0]; fresh = true; draw(); });
   $('pic').querySelectorAll('[data-j]').forEach(b => b.onclick = () => { j.on = b.dataset.j; fresh = true; draw(); }); $('pic').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { j.f[j.on] = b.dataset.f; fresh = true; draw(); });
   const k = {}, bad = J.fields.find(([q, , , a]) => (k[q] = parse(v[q], a)) === null), r = bad ? { err: `Enter ${bad[1].toLowerCase()}.` } : J.run(k);
   if (r.err) { $('say').textContent = r.err; $('steps').innerHTML = ''; return; }
   $('say').innerHTML = r.pts ? `Every hole is listed below, counterclockwise from hole 1.` : r.out.map((o, i) => i ? `${o[0]}: ${o[1]}` : `${o[0]}<b>${o[1]}</b>`).join('');
   $('steps').innerHTML = (r.pts ? `<h2>Hole positions</h2><table><tr><th>Hole</th><th>Angle</th><th>X</th><th>Y</th></tr>${r.pts.map((p, i) => `<tr><td>${i + 1}</td><td>${f(p[0])}°</td><td>${(Math.abs(p[1]) < 5e-5 ? 0 : p[1]).toFixed(4)}</td><td>${(Math.abs(p[2]) < 5e-5 ? 0 : p[2]).toFixed(4)}</td></tr>`).join('')}</table>` : '') + `<h2>How it got there</h2><div class="st"><ol>${r.lines.map(l => `<li>${l}</li>`).join('')}</ol><p>${r.why}</p></div>`;
   if (r.pts) $('fig').innerHTML = bolt(r, k); else if (r.tri) $('fig').innerHTML = jobTri(j.on, k, r);
+}
+const CARD = {
+  inch: { name: 'Inch threads', ask: 'Type a thread, like 4-40 or 1/2-13.', hint: 'Thread' },
+  metric: { name: 'Metric threads', ask: 'Type a metric thread. Use the dash for the x, so M6x1 is 6-1.', hint: 'Thread' },
+  pipe: { name: 'Pipe threads', ask: 'Type a pipe thread, like 1/4-18.', hint: 'Thread' },
+  drill: { name: 'Drill sizes', ask: 'Type a size, like .421 or 27/64. A whole number from 1 to 80 is a number drill.', hint: 'Drill or size' } };
+const inch = d => d + ' in.';
+const less = x => x.toFixed(4).replace(/^0/, '');
+function verdict(r, lim, k) {
+  const alt = k.best && k.best !== DR.DRILLS.find(x => x.n === r.n) && k.best.v !== r.v ? ` ${DR.drillName(k.best.n)} (${k.best.d}) is closer to the middle.` : '';
+  // A metric drill from the card can fill a gap in the inch sizes
+  const mm = k.state === 'ok' ? null : DR.METRIC.filter(x => x.v > k.lo && x.v < k.hi).sort((a, b) => Math.abs(a.v - k.mid) - Math.abs(b.v - k.mid))[0];
+  const none = k.fits.length ? '' : ` No inch drill on the card lands between your pins. The middle is ${less(k.mid)}.`, also = mm && Math.abs(mm.v - k.mid) < Math.abs((k.best || r).v - k.mid) ? ` A ${mm.n} drill (${mm.d}) does better.` : '';
+  const say = { ok: 'Lands between your pins.', high: `Fits, but only ${less(k.hi - r.v)} under the largest. Drills often cut a little big.${alt || ` No standard drill sits closer to the middle, ${less(k.mid)}.`}`, low: `Fits, but only ${less(r.v - k.lo)} over the smallest.${alt || ` No standard drill sits closer to the middle, ${less(k.mid)}.`}`, big: `Too big: ${less(r.v - k.hi)} over the largest.${alt}${none}`, small: `Too small: ${less(k.lo - r.v)} under the smallest.${alt}${none}` }[k.state] + also;
+  return `<div id="pins"><span>Go pin<b>${lim.lo}</b></span><span>No-go pin<b>${lim.hi}</b></span></div><p${k.state === 'ok' ? '' : ' class="old"'}>${say}</p>`;
+}
+function fitTable(r, lim, k) {
+  return `<h2>Drills that land between the pins</h2>` + (k.fits.length ? `<table><tr><th>Drill</th><th>Size</th><th>Room to largest</th></tr>${k.fits.map(x => `<tr${x.v === r.v ? ' class="row on"' : ''}><td>${DR.drillName(x.n)}${x === k.best ? ', closest to middle' : ''}</td><td>${x.d}</td><td>${less(k.hi - x.v)}</td></tr>`).join('')}</table>` : `<p>No drill on the card fits between ${lim.lo} and ${lim.hi}.</p>`) + `<p style="color:var(--soft);margin:8px 0">The middle of the range is ${less(k.mid)}. Drills often cut a little big, so leave some room under the largest. If you end mill the hole, aim for the middle.</p>`;
+}
+// The drill, its neighbors, and how much thread each one leaves
+function near(on, how, t, v) {
+  const mm = on === 'metric', l = mm ? [-.2, -.1, 0, .1, .2].map(q => Math.round((v + q) * 100) / 100).filter(x => x > 0).map(x => ({ v: x, a: x.toFixed(2) + ' mm', d: ((DR.METRIC.find(r => r.mm === x) || {}).d) || (x / 25.4).toFixed(4).replace(/^0/, '') })) : (() => { const i = DR.DRILLS.findIndex(r => r.v === v); return DR.DRILLS.slice(Math.max(0, i - 2), i + 3).map(r => ({ v: r.v, a: DR.drillName(r.n), d: r.d })); })();
+  const { D, n } = DR.size(on, t), p = DR.pct(on, how, t, v);
+  return `<h2>How much thread each drill leaves</h2><table><tr><th>Drill</th><th>Size</th><th>Thread</th></tr>${l.map(x => `<tr${x.v === v ? ' class="row on"' : ''}><td>${x.a}</td><td>${x.d}</td><td>${Math.round(DR.pct(on, how, t, x.v))}%</td></tr>`).join('')}</table><p style="color:var(--soft);margin:8px 0">${mm ? `(${f(D)} − ${f(v)}) × ${DR.KM[how]} ÷ ${n}` : `(${f(D)} − ${f(v)}) × ${n} ÷ ${DR.KI[how].toFixed(4).replace(/^0/, '')}`} = ${f(Math.round(p * 10) / 10)}%. More percent is a taller thread and a harder pull on the tap.</p>`;
+}
+function drawCard() {
+  const c = S.card, on = c.on, C = CARD[on], txt = c.in[on] || '', pick = v => { c.in[on] = v; fresh = true; draw(); }; $('ask').textContent = C.ask;
+  const q = on === 'drill' ? DR.drill(txt) : DR.thread(on, txt), nice = t => on === 'metric' ? t.replace(/^M/, '').replace('x', '-') : t;
+  const hits = on === 'drill' || !txt ? [] : q.near.length > 12 ? [] : q.near;
+  $('pic').innerHTML = `<div id="jobs">${Object.entries(CARD).map(([k, x]) => `<button data-c="${k}" aria-pressed="${k === on}">${x.name}</button>`).join('')}</div><div id="type">${txt || `<small>${C.hint}</small>`}</div>` + (hits.length > 1 || (hits.length && !q.hit) ? `<div id="hits">${hits.map(r => `<button data-p="${nice(r.t)}" aria-pressed="${q.hit === r}">${r.t}</button>`).join('')}</div>` : '');
+  const tapped = q.hit && (on === 'inch' || on === 'metric'), big = tapped && !!q.hit.big, form = tapped && !big && c.how === 'form';
+  const row = on === 'inch' && q.hit ? TH.find(q.hit.t) : null, lim = row && row[c.cls]; let fit = lim && TH.check(lim, DR.DRILLS, q.hit.v);
+  if (fit && q.hit.nocard && !q.hit.big) { const b = fit.best || DR.closest(fit.mid); Object.assign(q.hit, { n: b.n, d: b.d, v: b.v }); fit = TH.check(lim, DR.DRILLS, b.v); }
+  if (tapped) $('pic').insertAdjacentHTML('beforeend', `<div id="how"${on === 'inch' && !big ? ' class="four"' : ''}>${(big ? [] : [['cut', 'Cutting tap'], ['form', 'Forming tap']]).map(([k, n]) => `<button data-h="${k}" aria-pressed="${c.how === k}">${n}</button>`).join('')}${on === 'inch' ? ['2B', '3B'].map(k => `<button data-k2="${k}" aria-pressed="${c.cls === k}">${k}</button>`).join('') : ''}</div>` + (form ? `<div id="pc">${[65, 70, 75, 80].map(p => `<button data-n="${p}" aria-pressed="${c.pct === p}">${p}%</button>`).join('')}</div>` : ''));
+  $('pic').querySelectorAll('[data-k2]').forEach(b => b.onclick = () => { c.cls = b.dataset.k2; draw(); });
+  $('pic').querySelectorAll('[data-h]').forEach(b => b.onclick = () => { c.how = b.dataset.h; draw(); }); $('pic').querySelectorAll('[data-n]').forEach(b => b.onclick = () => { c.pct = +b.dataset.n; draw(); });
+  $('pic').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { c.on = b.dataset.c; fresh = true; draw(); }); $('pic').querySelectorAll('[data-p]').forEach(b => b.onclick = () => pick(b.dataset.p));
+  let say, why = ''; const r = q.hit;
+  if (on === 'drill') {
+    if (q.need) say = 'Type a size, or tap one in the list.'; else if (q.err) say = q.err;
+    else { say = `${q.off ? 'Closest drill' : 'Drill'}<b>${DR.drillName(r.n)}</b>${inch(r.d)}` + (q.off ? `<p>${Math.abs(q.off).toFixed(4).replace(/^0/, '')} ${q.off > 0 ? 'bigger' : 'smaller'} than you asked for.</p>` : '') + (q.taps.length ? `<p>Tap drill for ${q.taps.join(' and ')}.</p>` : ''); }
+  } else if (!r) say = !txt ? 'Type a thread, or tap one in the list.' : q.near.length ? (hits.length ? 'Pick your thread.' : 'Keep typing.') : 'That thread is not on this card.';
+  else if (big) {
+    const m = DR.major(r.t); say = `Hole for ${r.t}${row.s ? ' ' + row.s : ''}` + (fit ? `<b>${less(fit.mid)}</b>middle of the range<div id="pins"><span>Go pin<b>${lim.lo}</b></span><span>No-go pin<b>${lim.hi}</b></span></div><p>Bigger than any drill on your card. Bore or mill it to size.</p>` : row.no3 && c.cls === '3B' ? '<p class="old">Table 3 lists this thread as 2B only. Tap 2B for the pin sizes.</p>' : '<p>Smallest and largest hole: not loaded yet. Check your thread table.</p>');
+    why = `<h2>Why the hole is that size</h2><div class="st"><ol><li>The screw is ${f(m.dia)} across.</li><li>One thread: 1 ÷ ${m.tpi} = ${f(1 / m.tpi)}</li><li>Take one thread off: ${f(m.dia)} − ${f(1 / m.tpi)} = ${f(m.dia - 1 / m.tpi)}</li></ol><p>That is the shop rule, and it is only a rough check. Your pins decide.</p></div>`;
+  }
+  else if (form) {
+    const v = DR.want(on, 'form', r.t, c.pct), { D, n } = DR.size(on, r.t), mm = on === 'metric', x = mm ? { v: Math.round(v * 10) / 10 } : DR.closest(v), got = DR.pct(on, 'form', r.t, x.v), nm = mm ? x.v.toFixed(1) + ' mm' : DR.drillName(x.n), sz = mm ? inch((x.v / 25.4).toFixed(4).replace(/^0/, '')) : inch(x.d);
+    say = `Forming tap drill for ${r.t}<b>${nm}</b>${sz}` + (Math.abs(got - c.pct) > 5 ? `<p class="old">No drill on the card lands close to ${c.pct}%. The exact size is ${mm ? f(v) + ' mm' : v.toFixed(4).replace(/^0/, '')}, and this drill gives about ${Math.round(got)}%.</p>` : `<p>Gives about ${Math.round(got)}% thread.</p>`);
+    if (fit) say += `<div id="pins"><span>Go pin after tapping<b>${lim.lo}</b></span><span>No-go after tapping<b>${lim.hi}</b></span></div>`;
+    why = `<h2>Why it is bigger than a cutting tap drill</h2><div class="st"><ol>${mm ? `<li>${c.pct} × ${n} ÷ 147.06 = ${f(D - v)}</li>` : `<li>.0068 × ${c.pct} ÷ ${n} = ${f(D - v)}</li>`}<li>Screw size minus that: ${f(D)} − ${f(D - v)} = ${f(v)}${mm ? ' mm' : ''}</li><li>${mm ? 'Rounded to a tenth' : 'Closest drill on the card'}: ${nm}</li></ol><p>A forming tap cuts no chips. It squeezes metal out of the wall and into the thread, so the hole starts bigger and closes in. The cutting tap drill for this thread is ${on === 'inch' ? DR.drillName(r.n) : r.n}, which is too small here.</p></div>` + near(on, 'form', r.t, x.v);
+  } else {
+    say = `Tap drill for ${r.t}${row ? ' ' + row.s : ''}<b>${on === 'inch' ? DR.drillName(r.n) : r.n}</b>${inch(r.d)}` + (fit ? verdict(r, lim, fit) : row && row.no3 && c.cls === '3B' ? '<p class="old">Table 3 lists this thread as 2B only. Tap 2B for the pin sizes.</p>' : tapped ? `<p>Smallest and largest hole: not loaded yet. Check your thread table.</p>` : '') + (r.nocard ? '<p>Your Starrett card does not list this thread, so this is the closest drill to the middle.</p>' : '') + (r.old ? `<p class="old">Your two cards disagree. The laminated one says ${r.old}.</p>` : '');
+    if (on === 'inch') { const m = DR.major(r.t), p = 1 / m.tpi, g = m.dia - p, num = /^\d+$/.test(r.t.split('-')[0]) && m.dia < .25;
+      why = `<h2>Why that size</h2><div class="st"><ol>${num ? `<li>A #${r.t.split('-')[0]} screw is .060 + ${r.t.split('-')[0]} × .013 = ${f(m.dia)} across.</li>` : `<li>The screw is ${f(m.dia)} across.</li>`}<li>One thread: 1 ÷ ${m.tpi} = ${f(p)}</li><li>Take one thread off: ${f(m.dia)} − ${f(p)} = ${f(g)}</li></ol><p>That is the shop rule for a tap drill, and the card's ${r.d} is ${Math.abs(r.v - g) < 5e-5 ? 'the same' : `${Math.abs(r.v - g).toFixed(4).replace(/^0/, '')} ${r.v > g ? 'bigger' : 'smaller'}`}. The tap cuts the threads into the wall that the drill leaves behind. A smaller hole leaves more thread but is harder on the tap.</p></div>`; if (r.nocard) why = ''; why = (fit ? fitTable(r, lim, fit) : near(on, 'cut', r.t, r.v)) + why; }
+    if (on === 'metric') { const [, a, b] = /^M(.+)x(.+)$/.exec(r.t), g = a - b; why = `<h2>Why that size</h2><div class="st"><ol><li>The screw is ${a} mm across, and one thread is ${b} mm.</li><li>Take one thread off: ${a} − ${b} = ${f(g)} mm</li></ol><p>The card gives ${r.n}. The second number in a metric thread is already the width of one thread, so there is nothing to divide.</p></div>` + near(on, 'cut', r.t, r.mm); }
+  }
+  $('say').innerHTML = say;
+  const list = on === 'drill' ? DR.DRILLS : DR.LISTS[on], rows = on !== 'drill' ? list.map(x => [nice(x.t), x.t, x.big ? '–' : on === 'inch' ? DR.drillName(x.n) : x.n, x.big ? '–' : x.d, x === r]) : list.map(x => [x.n === '1in' ? '1.0' : x.n, DR.drillName(x.n), x.d, DR.INCH.filter(t => t.n === x.n).map(t => t.t).join(', '), x === r]);
+  $('steps').innerHTML = why + `<h2>${on === 'drill' ? 'Every drill on the card' : on === 'inch' ? 'Every inch thread so far' : 'Every one on the card'}</h2><table><tr>${(on === 'drill' ? ['Drill', 'Size', 'Tap'] : ['Thread', 'Drill', 'Size']).map(x => `<th>${x}</th>`).join('')}</tr>${rows.map(x => `<tr class="row${x[4] ? ' on' : ''}" data-p="${x[0]}"><td><button>${x[1]}</button></td><td>${x[2]}</td><td>${x[3]}</td></tr>`).join('')}</table>`;
+  $('steps').querySelectorAll('[data-p]').forEach(b => b.onclick = () => { pick(b.dataset.p); scrollTo(0, 0); });
+  $('ctips').textContent = 'Sizes come from the Starrett card, bulletin 1317-50M/M. ' + (on === 'pipe' ? 'The card lists these for NPSC, which is straight pipe thread. Tapered pipe thread (NPT) can need a different hole, so check the print. The card gives fractions only; the decimals are worked out from them.' : on === 'drill' ? 'On a computer keyboard you can also type a letter drill.' : (fit ? 'The pin sizes come from Table 3, class ' + c.cls + ', internal minor diameter. ' : 'The card does not give the smallest and largest hole allowed, so look those up before you pick gauge pins. ') + (form ? 'Percent of thread uses the formulas on page 22 of the Engineers Black Book. Check the tap maker\'s chart too if you have it.' : '') + (form ? ' With a forming tap, those limits are for the finished hole after tapping, not for the drill.' : ''));
 }
 function bolt(r, k) { const X = x => 180 + (x - k.cx) / r.r * 110, Y = y => 150 - (y - k.cy) / r.r * 110, p = r.pts[0]; return `<svg viewBox="0 0 360 300" role="img" aria-label="Bolt circle"><circle cx="180" cy="150" r="110" fill="none" stroke="var(--act)" stroke-dasharray="10 4"/><path d="M180 150H${X(p[1])}V${Y(p[2])}Z" fill="#8df5c4" stroke="#2434a8" stroke-width="2"/>${r.pts.map((q, i) => { const s = r.pts.length > 14 && i, dx = (q[1] - k.cx) / r.r, dy = (q[2] - k.cy) / r.r; return `<circle cx="${X(q[1])}" cy="${Y(q[2])}" r="${r.pts.length > 20 ? 4 : 8}" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>` + (s ? '' : T(180 + dx * 132, 155 - dy * 132, i + 1)); }).join('')}</svg>`; }
 function jobTri(on, k, r) {
@@ -100,6 +171,10 @@ const K = ['7', '8', '9', 'Back', '4', '5', '6', 'Next', '1', '2', '3', 'Clear a
 $('kp').innerHTML = K.map(k => `<button data-k="${k}"${k.length > 1 ? ' class="s"' : k === '-' ? ' aria-label="dash or minus"' : ''}>${k === '-' ? '−' : k}</button>`).join('');
 $('kp').onclick = e => { const b = e.target.closest('button'); if (b) press(b.dataset.k); };
 function press(k) {
+  if (S.mode === 'card') { const c = S.card, on = c.on; let s = c.in[on] || '';
+    if (k === 'Next') { const l = Object.keys(CARD); c.on = l[(l.indexOf(on) + 1) % l.length]; fresh = true; return draw(); }
+    if (k === 'Clear all') s = ''; else if (k === 'Back') s = fresh ? '' : s.slice(0, -1); else s = (fresh ? '' : s) + k;
+    if (s.length > 12) return; fresh = false; c.in[on] = s; return draw(); }
   const job = S.mode === 'job', c = cur(), box = job ? jIn() : c.in, id = job ? S.job.f[S.job.on] : c.on;
   if (k === 'Next') { const l = job ? JOBS[S.job.on].fields.map(x => x[0]) : Object.keys(SH[S.mode].ch), n = l[(l.indexOf(id) + 1) % l.length]; if (job) S.job.f[S.job.on] = n; else c.on = n; fresh = true; return draw(); }
   if (k === 'Clear all') { if (job) Object.keys(box).forEach(q => box[q] = ''); else { c.in = {}; c.ord = []; S.alt = false; } fresh = true; return draw(); }
@@ -107,7 +182,7 @@ function press(k) {
   if (!job) { c.ord = c.ord.filter(q => q !== id); if (s) { c.ord.push(id); while (c.ord.length > SH[S.mode].need) delete c.in[c.ord.shift()]; } else delete box[id]; }
   draw();
 }
-addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const k = /^[\d.\/\-]$/.test(e.key) ? e.key : { Backspace: 'Back', Enter: 'Next' }[e.key]; if (!k || (e.key === 'Enter' && e.target.closest('button'))) return; e.preventDefault(); press(k); });
-['right', 'any', 'job'].forEach(m => $('m-' + m).onclick = () => { S.mode = m; fresh = true; draw(); });
+addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const k = /^[\d.\/\-]$/.test(e.key) ? e.key : S.mode === 'card' && S.card.on === 'drill' && /^[a-z]$/i.test(e.key) ? e.key.toUpperCase() : { Backspace: 'Back', Enter: 'Next' }[e.key]; if (!k || (e.key === 'Enter' && e.target.closest('button'))) return; e.preventDefault(); press(k); });
+['right', 'any', 'job', 'card'].forEach(m => $('m-' + m).onclick = () => { S.mode = m; fresh = true; draw(); });
 draw();
 }</script></body></html>
