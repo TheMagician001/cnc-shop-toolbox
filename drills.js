@@ -15,7 +15,7 @@ const frac = s => { const m = /^(?:(\d+)-)?(\d+)\/(\d+)$/.exec(s); return m ? +(
 const PIPE = `1/8-27 11/32|1/4-18 7/16|3/8-18 37/64|1/2-14 23/32|3/4-14 59/64|1-11-1/2 1-5/32|1-1/4-11-1/2 1-1/2|1-1/2-11-1/2 1-3/4|2-11-1/2 2-7/32|2-1/2-8 2-21/32|3-8 3-1/4|3-1/2-8 3-3/4|4-8 4-1/4`
   .split('|').map(r => { const [t, n] = r.split(' '), v = frac(n), old = { '1/8-27': 'R (.3390)', '1-1/2-11-1/2': '1-47/64', '2-1/2-8': '2-5/8' }[t]; return { t, n, v, d: v.toFixed(4).replace(/^0/, ''), ...(old ? { old } : {}) }; });
 const LISTS = { inch: INCH, metric: METRIC, pipe: PIPE };
-const norm = s => String(s).toUpperCase().replace(/\s|^#|^M(?=\d)/g, '').replace(/X/g, '-');
+const norm = s => String(s).toUpperCase().replace(/\s|^#|^M(?=\d)/g, '').replace(/X/g, '-').replace(/-\./g, '-0.');
 // Type part of a thread; an exact match wins, and everything that starts the same way is offered
 function thread(on, s) { const q = norm(s), l = LISTS[on]; if (!q) return { hit: null, near: l }; return { hit: l.find(r => norm(r.t) === q) || null, near: l.filter(r => norm(r.t).startsWith(q)) }; }
 // A whole number is a number drill, a letter is a letter drill, and anything with a point or slash is a size

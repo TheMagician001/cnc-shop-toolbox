@@ -28,8 +28,9 @@ Download the files and open `index.html` in a browser. It works without internet
 | `index.html` | The page, its styling and its buttons |
 | `trig.js` | The triangle math |
 | `threads.js` | Smallest and largest hole for each thread, from Table 3 |
+| `forming.js` | Drill sizes for forming taps, from the Engineers Black Book |
 | `drills.js` | Drill and tap sizes, copied from my Starrett card |
 
 ## Please note
 
-Check any number against your print before you cut.
+Check any number against your print before you cut. For forming taps, confirm the drill on the tap maker's chart.
