@@ -100,12 +100,14 @@ const FIXES = [
     problem: "Drilled hole is off location",
     machine: "Any",
     checks: [
-      { look: "Is there runout?", why: "The tip starts off center and stays there.", fix: "Put an indicator on the drill. For carbide drills, ISCAR wants it within .0008." },
+      { look: "Are you using a spot drill?", why: "Without a spot, the drill can walk before it bites, and the hole ends up where it walked to.", fix: "Spot it first. Some carbide drills are made to start on their own, so check what the drill maker says." },
+      { look: "Is the spot drill chipped or running out?", why: "The drill follows the spot. If the spot is off, the hole is off.", fix: "Look at the tip and change it if it is chipped. Put an indicator on it, and clean or change the holder if it swings." },
+      { look: "Is the drill running out?", why: "The tip starts off center and stays there.", fix: "Put an indicator on the drill. For carbide drills, ISCAR wants it within .0008." },
       { look: "Is the part or drill moving?", why: "Anything that shifts moves the hole.", fix: "Tighten the part and hold the drill shorter." },
       { look: "Is it a rough or sloped surface?", why: "The tip slides downhill before it bites.", fix: "Slow the feed 30 to 50 percent going in, or make a flat first." },
-      { look: "Does it need a start?", why: "A long drill needs something to follow.", fix: "Use a short pilot drill first. Check the point angle your drill maker wants." }
+      { look: "Is it a long drill?", why: "A long drill bends easily, and a small spot may not hold it.", fix: "Drill a short pilot hole first. Check the point angle your drill maker wants." }
     ],
-    from: [["ISCAR drill guide", "https://iscar.com/Catalogs/publication-2022/english-1/HOLE_MAKING_CATALOG_INCH_2022/flipview_HOLE_MAKING_CATALOG_INCH_2022_P187-P236/files/basic-html/page47.html"], ["Mitsubishi Materials drill guide", "https://www.mmc-carbide.com/permanent/courses/68/trouble-shooting.html"]]
+    from: [["Ricardo"], ["ISCAR drill guide", "https://iscar.com/Catalogs/publication-2022/english-1/HOLE_MAKING_CATALOG_INCH_2022/flipview_HOLE_MAKING_CATALOG_INCH_2022_P187-P236/files/basic-html/page47.html"], ["Mitsubishi Materials drill guide", "https://www.mmc-carbide.com/permanent/courses/68/trouble-shooting.html"]]
   },
   {
     problem: "Drill keeps breaking",
