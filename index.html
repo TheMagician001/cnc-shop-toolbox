@@ -3,6 +3,7 @@
 <title>CNC Shop Toolbox</title>
 <meta name="claude:search" content="A calculator for machinists, made for a phone. Tap the side or angle you know on the triangle picture, type it on a big keypad, and it solves the rest and shows each step and why it works. Includes right triangles, triangles without a square corner, bolt circles, hole-to-hole distance, surface speed to RPM, countersink depth compensation, drill points and hexes. A drill and tap section looks up tap drills for inch, metric and pipe threads, shows metric hole sizes in millimeters or inches, and finds the closest number, letter or fraction drill to a size. Layout-dye blue with scribed lines.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- phone app --><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Shop Toolbox"><meta name="theme-color" content="#2434a8"><!-- /phone app -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap">
 <style>
 /* Layout dye: a blue-painted plate, scribed lines, answers in bright mint. */
@@ -242,4 +243,6 @@ function press(k) {
 addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const k = /^[\d.\/\-]$/.test(e.key) ? e.key : S.mode === 'card' && S.card.on === 'drill' && /^[a-z]$/i.test(e.key) ? e.key.toUpperCase() : { Backspace: 'Back', Enter: 'Next' }[e.key]; if (!k || (e.key === 'Enter' && e.target.closest('button'))) return; e.preventDefault(); press(k); });
 ['right', 'any', 'job', 'card'].forEach(m => $('m-' + m).onclick = () => { S.mode = m; fresh = true; draw(); });
 draw();
+// Save a copy on the phone so it opens with no signal. This only works from a website, not from a folder.
+if ('serviceWorker' in navigator && /^http/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
 }</script></body></html>

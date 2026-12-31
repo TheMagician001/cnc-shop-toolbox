@@ -26,6 +26,10 @@ Designed by Ricardo Pimentel, a working machinist. **Vibe coded** with Claude.
 
 Download the files and open `index.html` in a browser. It works without internet.
 
+## Putting it on a phone
+
+Open the app's web link in the phone's browser, open the browser menu and pick **Add to Home Screen**. After the first visit it also works with no signal.
+
 ## What each file does
 
 | File | Job |
@@ -38,6 +42,9 @@ Download the files and open `index.html` in a browser. It works without internet
 | `outside.js` | Outside metric thread sizes, from Table 13 |
 | `balax.js` | Drills for cutting and forming taps, from the Balax charts |
 | `drills.js` | Drill and tap sizes, copied from my Starrett card |
+| `sw.js` | Saves a copy on the phone so it works with no signal |
+| `manifest.webmanifest` | The app's name and icon for the Home Screen |
+| `icon.svg` | The icon drawing. The `icon` pictures are made from it |
 
 ## Please note
 
