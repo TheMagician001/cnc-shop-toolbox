@@ -13,6 +13,7 @@ Designed by Ricardo Pimentel, a working machinist. **Vibe coded** with Claude.
 - Turns surface speed into spindle RPM, and back
 - Works out table feed and feed per tooth
 - Gives hex sizes from flats or corners, with the X and Y of every corner
+- Tells you what your calipers should read between two holes
 - Checks true position, with bonus tolerance
 - Looks up tap drills for inch, metric and pipe threads
 - Shows go and no-go pin sizes, and which drills will pass them
