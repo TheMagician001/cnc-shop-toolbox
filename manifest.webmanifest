@@ -2,7 +2,7 @@
   "name": "CNC Shop Toolbox",
   "short_name": "Shop Toolbox",
   "description": "Quick calculators for the shop floor",
-  "id": "./",
+  "id": "/cnc-shop-toolbox/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
