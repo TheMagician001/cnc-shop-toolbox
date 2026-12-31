@@ -16,21 +16,26 @@ button{font:600 16px/1.15 Barlow,system-ui,sans-serif;color:inherit;border:0;cur
 </style></head><body>
 <style>
 #dye{background:var(--dye);color:#fff}.w{max-width:1040px;margin:auto;padding:0 16px}
-nav{display:flex;gap:4px;padding-top:8px}nav button{flex:1;min-height:46px;background:#ffffff1c;color:#fff;border-radius:4px;padding:4px}nav button[aria-pressed=true]{background:#fff;color:var(--dye)}
-h1{font-size:19px;line-height:1.25;margin:12px 0 0;font-weight:600}
+#dye .w{padding-top:12px}.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:3px;border-radius:8px;background:#0000002e}#dye .seg button{min-height:42px;padding:4px;background:none;color:#fff;border-radius:6px}#dye .seg button[aria-pressed=true]{background:#fff;color:var(--dye)}
+#bar{display:flex;align-items:center;gap:12px}#bar button{flex:none;white-space:nowrap;min-height:44px;padding:0 14px 0 10px;border-radius:8px;background:#ffffff1c;color:#fff}#bar strong{font-size:21px;line-height:1.15}
+h1{font-size:16px;line-height:1.35;margin:10px 0 0;font-weight:500;color:#dfe3ff}h1:empty{display:none}#tri{margin-top:12px}
 #pic svg{display:block;width:100%;max-width:470px;margin:auto}
 #pic .chip{cursor:pointer}
 #say{min-height:56px;padding:4px 0 12px;text-align:center;font-size:17px}#say b{display:block;font-size:34px;line-height:1.1;color:var(--ans);font-weight:700}
-#type{display:flex;align-items:center;min-height:52px;background:#fff;color:#14205f;border-radius:4px;padding:0 14px;font-size:25px;font-weight:700}#type small{font-weight:500;font-size:17px;color:#50546e}
+#type{margin-top:10px;display:flex;align-items:center;min-height:52px;background:#fff;color:#14205f;border-radius:4px;padding:0 14px;font-size:25px;font-weight:700}#type small{font-weight:500;font-size:17px;color:#50546e}
 #hits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-top:8px;min-height:52px}#hits button{min-height:44px;background:#ffffff24;color:#fff;border-radius:4px;padding:4px}#hits button[aria-pressed=true]{background:var(--ans);color:#14205f}
-#how,#pc{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-top:6px}#pc{grid-template-columns:repeat(4,1fr)}#get{display:flex;gap:6px;padding:8px 16px;background:#090b17}#get[hidden]{display:none}#get button{min-height:48px;border-radius:4px;font-weight:700}#get-yes{flex:1;background:var(--ans);color:#14205f}#get-no{width:48px;background:#ffffff1c;color:#fff}#how.m3{grid-template-columns:repeat(3,1fr)}#how.m2,#how.m3{padding:0 0 6px}#say b.bad{color:#ffdf8a}#how.four{grid-template-columns:1.5fr 1.5fr 1fr 1fr}#how.met{grid-template-columns:repeat(12,1fr)}#how.met button{grid-column:span 4}#how.met [data-u]{grid-column:span 6}#how.met.out [data-u],#how.met [data-e]{grid-column:span 3}#how button,#pc button{padding:4px;min-height:44px;background:#ffffff1c;color:#fff;border-radius:4px}#how button[aria-pressed=true],#pc button[aria-pressed=true]{background:#fff;color:var(--dye)}#say p{margin:4px 0 0}#pins{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}#pins span{border:1px solid #ffffff60;border-radius:4px;padding:4px;font-size:15px}#pins b{font-size:22px;color:#fff}.old{background:#ffe08a;color:#3a2a00;border-radius:4px;padding:8px 10px}
+#how,#pc{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-top:6px}#pc{grid-template-columns:repeat(4,1fr)}#get{display:flex;gap:6px;padding:8px 16px;background:#090b17}#get[hidden]{display:none}#get button{min-height:48px;border-radius:4px;font-weight:700}#get-yes{flex:1;background:var(--ans);color:#14205f}#get-no{width:48px;background:#ffffff1c;color:#fff}#how.m{grid-template-columns:none;gap:2px;padding:3px;margin-top:10px}#say b.bad{color:#ffdf8a}#how.four{grid-template-columns:1.5fr 1.5fr 1fr 1fr}#how.met{grid-template-columns:repeat(12,1fr)}#how.met button{grid-column:span 4}#how.met [data-u]{grid-column:span 6}#how.met.out [data-u],#how.met [data-e]{grid-column:span 3}#how button,#pc button{padding:4px;min-height:44px;background:#ffffff1c;color:#fff;border-radius:4px}#how button[aria-pressed=true],#pc button[aria-pressed=true]{background:#fff;color:var(--dye)}#say p{margin:4px 0 0}#pins{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}#pins span{border:1px solid #ffffff60;border-radius:4px;padding:4px;font-size:15px}#pins b{font-size:22px;color:#fff}.old{background:#ffe08a;color:#3a2a00;border-radius:4px;padding:8px 10px}
 #say .b{background:#ffffff24;color:#fff;margin-top:8px}
 .b{min-height:44px;padding:0 14px;border-radius:4px;background:var(--key)}
-#jobs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:12px 0}#jobs button{min-height:48px;background:#ffffff1c;color:#fff;border-radius:4px;padding:4px 8px}#jobs button[aria-pressed=true]{background:#fff;color:var(--dye)}
-.fl{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:46px;background:none;color:#fff;border-bottom:1px solid #ffffff40;padding:0 8px;font-size:17px}.fl b{font-size:21px;min-width:3ch;text-align:right}.fl.on{background:#fff;color:var(--dye)}
+#jobs{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 0 8px}#jobs button{display:flex;flex-direction:column;gap:6px;min-height:104px;padding:14px;background:#ffffff1c;color:#fff;border-radius:8px;text-align:left;font-size:18px;font-weight:700}#jobs small{font-size:15px;line-height:1.3;font-weight:500;color:#dfe3ff}
+.fl{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:46px;background:none;color:#fff;border-bottom:1px solid #ffffff40;padding:0 8px;font-size:17px}.fl b{font-size:21px;min-width:3ch;text-align:right}.fl.on{background:#fff;color:var(--dye)}#in{padding-top:8px}
+#home{display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px 0 24px}#home img{width:132px;height:132px;border-radius:28px}#home h2{font-size:30px;line-height:1.1;margin:4px 0 12px;font-weight:700}#home button{display:block;width:100%;max-width:470px;min-height:76px;padding:12px 18px;border-radius:10px;background:#ffffff1c;color:#fff;text-align:left;font-size:21px;font-weight:700}#home small{display:block;margin-top:4px;font-size:16px;line-height:1.3;font-weight:500;color:#dfe3ff}
+body.home{background:var(--dye)}body.fix #dye .w{padding-bottom:14px}#ask+#pic>.seg{margin-top:10px}#find{width:100%;min-height:50px;margin-top:12px;padding:0 14px;border:0;border-radius:6px;background:#fff;color:#14205f;font:inherit}
+.pb{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 0;background:none;border-bottom:1px solid var(--ln);text-align:left;font-size:18px}.pb small{font-size:15px;color:var(--soft);font-weight:500}
+.ck{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--ln)}.ck input{width:28px;height:28px;margin:0;flex:none;accent-color:var(--dye)}.ck b{display:block}.ck i{font-style:normal;color:var(--soft)}.ck:has(:checked) b{text-decoration:line-through;color:var(--soft)}.from{padding:14px 0 40px;margin:0;color:var(--soft)}.from a{color:var(--act)}#in.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}#in.two .fl{flex-direction:column;align-items:stretch;justify-content:center;gap:2px;min-height:60px;padding:6px 10px;border:1px solid #ffffff60;border-radius:6px;font-size:15px;text-align:left}#in.two .fl b{text-align:left}
 </style>
 <div id="get" hidden><button id="get-yes">Install this app</button><button id="get-no" aria-label="Hide the install button">✕</button></div>
-<main id="top"><section id="dye"><div class="w"><nav aria-label="Kind of problem"><button id="m-right">Square corner</button><button id="m-any">No square corner</button><button id="m-job">Shop jobs</button><button id="m-card">Drills and taps</button></nav><h1 id="ask"></h1><div id="pic"></div><div id="say" aria-live="polite"></div></div></section>
+<main id="top"><section id="dye"><div class="w"><div id="bar"><button id="back"></button><strong id="job"></strong></div><div id="tri" class="seg"><button id="m-right">Square corner</button><button id="m-any">No square corner</button></div><h1 id="ask"></h1><div id="pic"></div><div id="say" aria-live="polite"></div></div></section>
 <style>
 #kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:8px 0;max-width:470px;margin:auto}#kp button{min-height:48px;background:var(--key);border-radius:4px;font-size:22px}#kp .s{font-size:16px}
 #why h2{font-size:24px;line-height:1.15;margin:18px 0 4px}.st{border-top:1px solid var(--ln);padding:14px 0}.st h3{margin:0 0 6px;font-size:19px;display:flex;justify-content:space-between;gap:12px}.st h3 span{color:var(--act)}
@@ -44,7 +49,7 @@ table{width:100%;border-collapse:collapse;font-size:17px;font-variant-numeric:ta
 </style>
 <div id="keys" class="w"><div id="kp"></div></div>
 <section id="why" class="w"><div id="fig"></div><div id="steps"></div><p id="tips">Fractions work: type 3/8, or 1-1/2 for one and a half. For degrees and minutes, type 30-15. If your own calculator disagrees, check that it is set to DEG. Some calculators want sin, cos or √ pressed before the number instead of after.</p><p id="ctips" hidden></p></section></main>
-<script src="trig.js"></script><script src="drills.js"></script><script src="threads.js"></script><script src="forming.js"></script><script src="metric.js"></script><script src="outside.js"></script><script src="balax.js"></script>
+<script src="trig.js"></script><script src="drills.js"></script><script src="threads.js"></script><script src="forming.js"></script><script src="metric.js"></script><script src="outside.js"></script><script src="balax.js"></script><script src="fixes.js"></script>
 <script>{
 const { f, parse, dms, JOBS } = TR, $ = i => document.getElementById(i), KEY = 'shop-trig-1';
 const SH = {
@@ -61,14 +66,17 @@ if (!S.card.unit) S.card.unit = 'mm'; if (!S.card.ext) S.card.ext = '6g'; if (S.
 let fresh = true;
 const isA = k => /^[ABC]$/.test(k), cur = () => S[S.mode];
 // Some jobs work in more than one direction: the first is the job itself, the rest are in alt
-if (!S.job.m) S.job.m = {};
+if (!S.job.m) S.job.m = {}; S.fix = { i: null, q: '' };
 const JM = () => { const J = JOBS[S.job.on]; return { ...J, ...((J.alt || [])[(S.job.m[S.job.on] || 0) - 1] || {}) }; };
 const jIn = () => { const j = S.job, F = JM().fields, b = j.in[j.on] = j.in[j.on] || {}; F.forEach(x => { if (b[x[0]] === undefined) b[x[0]] = x[2]; }); if (!F.some(x => x[0] === j.f[j.on])) j.f[j.on] = F[0][0]; return b; };
 function known() { const c = cur(), o = {}; c.ord.forEach(k => { const v = parse(c.in[k], isA(k)); if (v !== null) o[k] = v; }); return o; }
 const deg = (k, v) => isA(k) ? f(v) + '°' : f(v);
 function draw() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { }
-  ['right', 'any', 'job', 'card'].forEach(m => $('m-' + m).setAttribute('aria-pressed', S.mode === m)); $('fig').innerHTML = ''; $('tips').hidden = S.mode === 'card'; $('ctips').hidden = S.mode !== 'card';
+  const home = S.mode === 'home', fix = S.mode === 'fix', tri = S.mode === 'right' || S.mode === 'any', menu = S.mode === 'job' && !S.job.open; keepBack(!home);
+  document.body.className = home || menu ? 'home' : fix ? 'fix' : ''; ['right', 'any'].forEach(m => $('m-' + m).setAttribute('aria-pressed', S.mode === m)); $('tri').hidden = !tri; $('bar').hidden = home; $('keys').hidden = home || menu || fix; $('why').hidden = home || menu; $('say').hidden = home || menu || fix;
+  $('back').textContent = S.mode === 'job' && !menu ? '‹ All jobs' : fix && S.fix.i !== null ? '‹ All problems' : '‹ Home'; $('job').textContent = tri ? 'Trig calculator' : S.mode === 'card' ? 'Drills and taps' : fix ? 'Troubleshooting' : 'Shop jobs'; $('fig').innerHTML = ''; $('tips').hidden = S.mode === 'card' || fix; $('ctips').hidden = S.mode !== 'card';
+  if (home) return drawHome(); if (fix) return drawFix();
   if (S.mode === 'card') return drawCard();
   if (S.mode === 'job') return drawJob();
   const m = S.mode, s = SH[m], c = cur(), k = known(), r = m === 'right' ? TR.right(k) : TR.any(k, S.alt); $('ask').textContent = s.ask;
@@ -94,12 +102,35 @@ function ratio(v) {
   return `<svg viewBox="0 0 360 ${h + 52}" role="img" aria-label="A small and a large triangle with the same angle"><path d="${p(1)}" fill="#c9d0ff" stroke="#2434a8" stroke-width="2"/><path d="${p(t)}" fill="#8df5c4" stroke="#2434a8" stroke-width="2"/>${T(o[0] + w + 8, o[1] - h / 2 + 5, f(v.a), 16, 'var(--ink)', 'start')}${T(o[0] + w, o[1] + 20, f(v.b), 16, 'var(--ink)', 'end')}</svg><p style="margin:0 0 6px">Both triangles have a ${f(v.A)}° corner. If the small one has a long side of 1, its upright is ${f(v.a / v.c)} and its bottom is ${f(v.b / v.c)}. Yours has a long side of ${f(v.c)}, so everything is ${f(v.c)} times that.</p>`;
 }
 function scale(v) { const A = v.A * Math.PI / 180, C = [v.b * Math.cos(A), v.b * Math.sin(A)], x0 = Math.min(0, C[0]), x1 = Math.max(v.c, C[0]), k = Math.min(250 / (x1 - x0), 200 / C[1]), X = x => 50 + (x - x0) * k + (250 - (x1 - x0) * k) / 2, H = C[1] * k + 34, Y = y => H - y * k; return `<svg viewBox="0 0 360 ${H + 26}" role="img" aria-label="Your triangle drawn to scale"><path d="M${X(0)} ${Y(0)}H${X(v.c)}L${X(C[0])} ${Y(C[1])}Z" fill="#c9d0ff" stroke="#2434a8" stroke-width="2"/>${T(X(0), Y(0) + 19, 'A')}${T(X(v.c), Y(0) + 19, 'B')}${T(X(C[0]), Y(C[1]) - 8, 'C')}</svg><p style="text-align:center;margin:0">Drawn to scale. Does it look like the print?</p>`; }
+function drawHome() {
+  $('ask').textContent = ''; $('steps').innerHTML = '';
+  $('pic').innerHTML = `<div id="home"><img src="icon-192.png" alt=""><h2>CNC Shop Toolbox</h2>` + [['tri', 'Trig calculator', 'Triangles with or without a square corner'], ['job', 'Shop jobs', 'Countersink comp, RPM, feeds, bolt circles and more'], ['card', 'Drills and taps', 'Tap drills, pin sizes and drill sizes'], ['fix', 'Troubleshooting', 'What you see, and what to check first']].map(([k, n, d]) => `<button id="m-${k}">${n}<small>${d}</small></button>`).join('') + '</div>';
+  $('m-tri').onclick = () => go(S.tri || 'right'); $('m-card').onclick = () => go('card'); $('m-job').onclick = () => { S.job.open = false; go('job'); }; $('m-fix').onclick = () => { S.fix = { i: null, q: '' }; go('fix'); };
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+// Troubleshooting: the list of problems, then the checks for one of them
+function drawFix() {
+  const F = S.fix;
+  if (F.i === null) {
+    $('ask').textContent = 'What are you seeing?'; $('pic').innerHTML = `<input id="find" type="search" placeholder="Search, like chatter or tap" aria-label="Search problems">`;
+    const show = () => { const w = F.q.toLowerCase().split(/\s+/).filter(Boolean), l = FIXES.map((x, i) => [x, i]).filter(([x]) => { const t = JSON.stringify([x.problem, x.machine, x.checks]).toLowerCase(); return w.every(q => t.includes(q)); });
+      $('steps').innerHTML = l.map(([x, i]) => `<button class="pb" data-x="${i}">${esc(x.problem)}<small>${esc(x.machine)}</small></button>`).join('') || '<p class="from">Nothing here matches that yet.</p>'; $('steps').querySelectorAll('[data-x]').forEach(b => b.onclick = () => { F.i = +b.dataset.x; draw(); scrollTo(0, 0); }); };
+    $('find').value = F.q; $('find').oninput = e => { F.q = e.target.value; show(); }; show(); return;
+  }
+  const x = FIXES[F.i]; $('job').textContent = x.problem; $('ask').textContent = 'Start at the top. Tick each one off as you rule it out.'; $('pic').innerHTML = '';
+  $('steps').innerHTML = x.checks.map((c, n) => `<label class="ck"><input type="checkbox"><span><b>${n + 1}. ${esc(c.look)}</b><i>${esc(c.why)}</i><br>Fix: ${esc(c.fix)}</span></label>`).join('') + `<p class="from">General advice from: ${x.from.map(([n, u]) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>` : esc(n)).join(', ')}. Your print, your tool maker and your lead hand come first.</p>`;
+}
 function drawJob() {
-  const j = S.job, J = JM(), v = jIn(), modes = J.alt ? [JOBS[j.on], ...J.alt] : []; $('ask').textContent = J.about;
-  $('pic').innerHTML = `<div id="jobs">${Object.entries(JOBS).map(([k, x]) => `<button data-j="${k}" aria-pressed="${k === j.on}">${x.name}</button>`).join('')}</div>` + (modes.length ? `<div id="how" class="m${modes.length}">${modes.map((x, i) => `<button data-m="${i}" aria-pressed="${i === (j.m[j.on] || 0)}">${x.mode}</button>`).join('')}</div>` : '') + J.fields.map(([k, n, , a]) => `<button class="fl${j.f[j.on] === k ? ' on' : ''}" data-f="${k}">${n}<b>${v[k] || '_'}${a && v[k] ? '°' : ''}</b></button>`).join('') + (J.picks ? `<div id="pc">${J.picks[1].map(p => `<button data-q="${p}" aria-pressed="${v[J.picks[0]] === p}">${p}°</button>`).join('')}</div>` : '');
+  const j = S.job, J = JM(), v = jIn(), modes = J.alt ? [JOBS[j.on], ...J.alt] : []; $('ask').textContent = J.about; $('job').textContent = J.name;
+  if (!j.open) {
+    $('ask').textContent = ''; $('job').textContent = 'Shop jobs'; $('steps').innerHTML = '';
+    $('pic').innerHTML = `<div id="jobs">${Object.entries(JOBS).map(([k, x]) => `<button data-j="${k}">${x.name}<small>${x.tag}</small></button>`).join('')}</div>`;
+    $('pic').querySelectorAll('[data-j]').forEach(b => b.onclick = () => { j.on = b.dataset.j; j.open = true; fresh = true; draw(); scrollTo(0, 0); }); return;
+  }
+  $('pic').innerHTML = (modes.length ? `<div id="how" class="seg m">${modes.map((x, i) => `<button data-m="${i}" aria-pressed="${i === (j.m[j.on] || 0)}">${x.mode}</button>`).join('')}</div>` : '') + `<div id="in"${J.fields.length > 3 ? ' class="two"' : ''}>` + J.fields.map(([k, n, , a]) => `<button class="fl${j.f[j.on] === k ? ' on' : ''}" data-f="${k}">${n}<b>${v[k] || '_'}${a && v[k] ? '°' : ''}</b></button>`).join('') + '</div>' + (J.picks ? `<div id="pc">${J.picks[1].map(p => `<button data-q="${p}" aria-pressed="${v[J.picks[0]] === p}">${p}°</button>`).join('')}</div>` : '');
   $('pic').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { j.m[j.on] = +b.dataset.m; fresh = true; draw(); });
   $('pic').querySelectorAll('[data-q]').forEach(b => b.onclick = () => { v[J.picks[0]] = b.dataset.q; j.f[j.on] = J.fields[0][0]; fresh = true; draw(); });
-  $('pic').querySelectorAll('[data-j]').forEach(b => b.onclick = () => { j.on = b.dataset.j; fresh = true; draw(); }); $('pic').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { j.f[j.on] = b.dataset.f; fresh = true; draw(); });
+  $('pic').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { j.f[j.on] = b.dataset.f; fresh = true; draw(); });
   const k = {}, bad = J.fields.find(([q, , , a]) => (k[q] = parse(v[q], a)) === null), r = bad ? { err: `Fill in this one: ${bad[1]}` } : J.run(k);
   if (r.err) { $('say').textContent = r.err; $('steps').innerHTML = ''; return; }
   $('say').innerHTML = r.pts ? `Every hole is listed below, counterclockwise from hole 1.` : r.out.map((o, i) => i ? `<p>${o[0]}: ${o[1]}</p>` : `${o[0]}<b${r.bad ? ' class="bad"' : ''}>${o[1]}</b>`).join('');
@@ -107,10 +138,10 @@ function drawJob() {
   if (r.pts) $('fig').innerHTML = bolt(r, k); else if (r.holes) $('fig').innerHTML = twoHoles(r.holes); else if (r.zone) $('fig').innerHTML = zone(r.zone); else if (r.tri) $('fig').innerHTML = jobTri(j.on, k, r);
 }
 const CARD = {
-  inch: { name: 'Inch threads', ask: 'Type a thread, like 4-40 or 1/2-13.', hint: 'Thread' },
-  metric: { name: 'Metric threads', ask: 'Type a metric thread. Use the dash for the x, so M6x1 is 6-1.', hint: 'Thread' },
-  pipe: { name: 'Pipe threads', ask: 'Type a pipe thread, like 1/4-18.', hint: 'Thread' },
-  drill: { name: 'Drill sizes', ask: 'Type a size, like .421 or 27/64. A whole number from 1 to 80 is a number drill.', hint: 'Drill or size' } };
+  inch: { name: 'Inch threads', short: 'Inch', ask: 'Type a thread, like 4-40 or 1/2-13.', hint: 'Thread' },
+  metric: { name: 'Metric threads', short: 'Metric', ask: 'Type a metric thread. Use the dash for the x, so M6x1 is 6-1.', hint: 'Thread' },
+  pipe: { name: 'Pipe threads', short: 'Pipe', ask: 'Type a pipe thread, like 1/4-18.', hint: 'Thread' },
+  drill: { name: 'Drill sizes', short: 'Drills', ask: 'Type a size, like .421 or 27/64. A whole number from 1 to 80 is a number drill.', hint: 'Drill or size' } };
 const inch = d => d + ' in.';
 const less = x => x.toFixed(4).replace(/^0/, '');
 const pins = (a, b, x = '') => `<div id="pins"><span>Go${x || ' pin'}<b>${a}</b></span><span>No-go${x || ' pin'}<b>${b}</b></span></div>`;
@@ -175,7 +206,7 @@ function drawCard() {
   const c = S.card, on = c.on, C = CARD[on], txt = c.in[on] || '', pick = v => { c.in[on] = v; fresh = true; draw(); }; $('ask').textContent = C.ask;
   const q = on === 'drill' ? DR.drill(txt) : DR.thread(on, txt), nice = t => on === 'metric' ? t.replace(/^M/, '').replace('x', '-') : t;
   const hits = on === 'drill' || !txt ? [] : q.near.length > 12 ? [] : q.near;
-  $('pic').innerHTML = `<div id="jobs">${Object.entries(CARD).map(([k, x]) => `<button data-c="${k}" aria-pressed="${k === on}">${x.name}</button>`).join('')}</div><div id="type">${txt || `<small>${C.hint}</small>`}</div>` + (hits.length > 1 || (hits.length && !q.hit) ? `<div id="hits">${hits.map(r => `<button data-p="${nice(r.t)}" aria-pressed="${q.hit === r}">${r.t}</button>`).join('')}</div>` : '');
+  $('pic').innerHTML = `<div class="seg">${Object.entries(CARD).map(([k, x]) => `<button data-c="${k}" aria-pressed="${k === on}" aria-label="${x.name}">${x.short}</button>`).join('')}</div><div id="type">${txt || `<small>${C.hint}</small>`}</div>` + (hits.length > 1 || (hits.length && !q.hit) ? `<div id="hits">${hits.map(r => `<button data-p="${nice(r.t)}" aria-pressed="${q.hit === r}">${r.t}</button>`).join('')}</div>` : '');
   const tapped = q.hit && (on === 'inch' || on === 'metric'), big = tapped && !!q.hit.big, out = tapped && on === 'metric' && c.how === 'out', form = tapped && !big && !out && (c.how === 'form' || q.hit.only), book = form && FM.find(on, q.hit.t), bx = form && BX.form(on, q.hit.t);
   const row = on === 'inch' && q.hit ? TH.find(q.hit.t) : null, lim = row && row[c.cls]; let fit = lim && TH.check(lim, DR.DRILLS, q.hit.v);
   if (fit && q.hit.nocard && !q.hit.big) { const b = fit.best || DR.closest(fit.mid); Object.assign(q.hit, { n: b.n, d: b.d, v: b.v }); fit = TH.check(lim, DR.DRILLS, b.v); }
@@ -237,6 +268,7 @@ function press(k) {
     if (k === 'Next') { const l = Object.keys(CARD); c.on = l[(l.indexOf(on) + 1) % l.length]; fresh = true; return draw(); }
     if (k === 'Clear all') s = ''; else if (k === 'Back') s = fresh ? '' : s.slice(0, -1); else s = (fresh ? '' : s) + k;
     if (s.length > 12) return; fresh = false; c.in[on] = s; return draw(); }
+  if (S.mode === 'home' || S.mode === 'fix' || (S.mode === 'job' && !S.job.open)) return;
   const job = S.mode === 'job', c = cur(), box = job ? jIn() : c.in, id = job ? S.job.f[S.job.on] : c.on;
   if (k === 'Next') { const l = job ? JM().fields.map(x => x[0]) : Object.keys(SH[S.mode].ch), n = l[(l.indexOf(id) + 1) % l.length]; if (job) S.job.f[S.job.on] = n; else c.on = n; fresh = true; return draw(); }
   if (k === 'Clear all') { if (job) Object.keys(box).forEach(q => box[q] = ''); else { c.in = {}; c.ord = []; S.alt = false; } fresh = true; return draw(); }
@@ -244,8 +276,15 @@ function press(k) {
   if (!job) { c.ord = c.ord.filter(q => q !== id); if (s) { c.ord.push(id); while (c.ord.length > SH[S.mode].need) delete c.in[c.ord.shift()]; } else delete box[id]; }
   draw();
 }
-addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const k = /^[\d.\/\-]$/.test(e.key) ? e.key : S.mode === 'card' && S.card.on === 'drill' && /^[a-z]$/i.test(e.key) ? e.key.toUpperCase() : { Backspace: 'Back', Enter: 'Next' }[e.key]; if (!k || (e.key === 'Enter' && e.target.closest('button'))) return; e.preventDefault(); press(k); });
-['right', 'any', 'job', 'card'].forEach(m => $('m-' + m).onclick = () => { S.mode = m; fresh = true; draw(); });
+addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || e.target.id === 'find' || S.mode === 'home' || S.mode === 'fix') return; const k = /^[\d.\/\-]$/.test(e.key) ? e.key : S.mode === 'card' && S.card.on === 'drill' && /^[a-z]$/i.test(e.key) ? e.key.toUpperCase() : { Backspace: 'Back', Enter: 'Next' }[e.key]; if (!k || (e.key === 'Enter' && e.target.closest('button'))) return; e.preventDefault(); press(k); });
+// Lets the phone's own back button go up one step instead of closing the app
+var held = false; function keepBack(on) { try { if (on && !held) { history.pushState({}, ''); held = true; } else if (!on && held) { held = false; history.back(); } } catch { } }
+const go = m => { S.mode = m; fresh = true; draw(); scrollTo(0, 0); };
+['right', 'any'].forEach(m => $('m-' + m).onclick = () => { S.tri = m; go(m); });
+// One step up: from a job to the list, and from a list to Home
+const up = () => { if (S.mode === 'job' && S.job.open) S.job.open = false; else if (S.mode === 'fix' && S.fix.i !== null) S.fix.i = null; else S.mode = 'home'; fresh = true; draw(); scrollTo(0, 0); };
+$('back').onclick = up; addEventListener('popstate', () => { if (held) { held = false; up(); } });
+S.mode = 'home';
 draw();
 // Chrome sends this message when the app can be installed. Hold on to it, and show our own button.
 let offer = null; const get = $('get'), hide = () => { get.hidden = true; };

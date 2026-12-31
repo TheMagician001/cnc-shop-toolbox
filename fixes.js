@@ -1,4 +1,4 @@
-// Symptom to fix: the list behind fixes.html. Not linked from the app yet.
+// Symptom to fix: the list behind Troubleshooting.
 //
 // These are general notes to start with. They are written from the tooling makers' guides linked under each one.
 // The order of the checks, easy ones first, is a judgment call. Change it when the shop floor says otherwise.
