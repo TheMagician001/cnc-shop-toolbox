@@ -100,8 +100,8 @@ const FIXES = [
     problem: "Drilled hole is off location",
     machine: "Any",
     checks: [
-      { look: "High speed steel or other non-carbide drill: are you spotting first?", why: "Without a spot, the drill can walk before it bites, and the hole ends up where it walked to.", fix: "Spot it first. Many carbide drills are made to start on their own, so for those, go by what the drill maker says." },
-      { look: "What condition is your spot drill in?", why: "The drill follows the spot. If the spot is off, the hole is off.", fix: "Check it for chips and wear, and change it if you find any. Put an indicator on it, and clean or change the holder if it runs out." },
+      { look: "Running high speed steel or cobalt? Spot the hole first.", why: "These drills flex, so the tip can walk before it bites. A spot gives it a true place to start.", fix: "Spot every hole that has to hold location. Many carbide drills are made to start on their own, so for those, go by what the drill maker says." },
+      { look: "What condition is your spot drill in?", why: "The drill follows the spot, so any error in the spot carries into the hole.", fix: "Check four things. Is it sharp? Is it chipped? Is it running out? Is it sticking out too far? Replace a worn or chipped one, indicate it in the holder, and hold it as short as the job allows." },
       { look: "Is the drill running out?", why: "The tip starts off center and stays there.", fix: "Put an indicator on the drill. For carbide drills, ISCAR wants it within .0008." },
       { look: "Is the part or drill moving?", why: "Anything that shifts moves the hole.", fix: "Tighten the part and hold the drill shorter." },
       { look: "Is it a rough or sloped surface?", why: "The tip slides downhill before it bites.", fix: "Slow the feed 30 to 50 percent going in, or make a flat first." },
