@@ -1,7 +1,7 @@
 // Keeps a copy of the app on the phone, so it still opens with no signal.
 // With a signal it gets the newest files and saves them. Without one, or if the signal is slow, it uses the saved copy.
 const SAVED = 'shop-toolbox';
-const FILES = ['./', 'index.html', 'trig.js', 'drills.js', 'threads.js', 'forming.js', 'metric.js', 'outside.js', 'balax.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const FILES = ['./', 'index.html', 'trig.js', 'drills.js', 'threads.js', 'forming.js', 'metric.js', 'outside.js', 'balax.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-round.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(SAVED).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {

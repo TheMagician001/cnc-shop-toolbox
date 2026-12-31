@@ -44,7 +44,7 @@ Open the app's web link in the phone's browser, open the browser menu and pick *
 | `drills.js` | Drill and tap sizes, copied from my Starrett card |
 | `sw.js` | Saves a copy on the phone so it works with no signal |
 | `manifest.webmanifest` | The app's name and icon for the Home Screen |
-| `icon.svg` | The icon drawing. The `icon` pictures are made from it |
+| `icon-*.png` | The app's icon in the sizes phones need |
 
 ## Please note
 
