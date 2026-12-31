@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Shop trig calculator</title>
+<meta name="claude:search" content="A trigonometry calculator for machinists, made for a phone. Tap the side or angle you know on the triangle picture, type it on a big keypad, and it solves the rest and shows each step and why it works. Includes right triangles, triangles without a square corner, bolt circles, hole-to-hole distance, drill points and hexes. Layout-dye blue with scribed lines.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap">
+<style>
+/* Layout dye: a blue-painted plate, scribed lines, answers in bright mint. */
+:root{color-scheme:light dark;--dye:#2434a8;--ans:#8df5c4;--bg:light-dark(#fff,#0e1024);--ink:light-dark(#14162b,#eef0fb);--soft:light-dark(#50546e,#b3b8d8);--key:light-dark(#e3e4ea,#2a2e52);--ln:light-dark(#c9cbd8,#3a3f6b);--act:light-dark(#2434a8,#aab6ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;touch-action:manipulation}
+button{font:600 16px/1.15 Barlow,system-ui,sans-serif;color:inherit;border:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+:focus-visible{outline:3px solid #ff8a5c;outline-offset:1px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<style>
+#dye{background:var(--dye);color:#fff}.w{max-width:1040px;margin:auto;padding:0 16px}
+nav{display:flex;gap:4px;padding-top:8px}nav button{flex:1;min-height:46px;background:#ffffff1c;color:#fff;border-radius:4px;padding:4px}nav button[aria-pressed=true]{background:#fff;color:var(--dye)}
+h1{font-size:19px;line-height:1.25;margin:12px 0 0;font-weight:600}
+#pic svg{display:block;width:100%;max-width:470px;margin:auto}
+#pic .chip{cursor:pointer}
+#say{min-height:56px;padding:4px 0 12px;text-align:center;font-size:17px}#say b{display:block;font-size:34px;line-height:1.1;color:var(--ans);font-weight:700}
+#say .b{background:#ffffff24;color:#fff;margin-top:8px}
+.b{min-height:44px;padding:0 14px;border-radius:4px;background:var(--key)}
+#jobs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:12px 0}#jobs button{min-height:48px;background:#ffffff1c;color:#fff;border-radius:4px;padding:4px 8px}#jobs button[aria-pressed=true]{background:#fff;color:var(--dye)}
+.fl{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:46px;background:none;color:#fff;border-bottom:1px solid #ffffff40;padding:0 8px;font-size:17px}.fl b{font-size:21px;min-width:3ch;text-align:right}.fl.on{background:#fff;color:var(--dye)}
+</style>
+<main id="top"><section id="dye"><div class="w"><nav aria-label="Kind of problem"><button id="m-right">Square corner</button><button id="m-any">No square corner</button><button id="m-job">Shop jobs</button></nav><h1 id="ask"></h1><div id="pic"></div><div id="say" aria-live="polite"></div></div></section>
+<style>
+#kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:8px 0;max-width:470px;margin:auto}#kp button{min-height:48px;background:var(--key);border-radius:4px;font-size:22px}#kp .s{font-size:16px}
+#why h2{font-size:24px;line-height:1.15;margin:18px 0 4px}.st{border-top:1px solid var(--ln);padding:14px 0}.st h3{margin:0 0 6px;font-size:19px;display:flex;justify-content:space-between;gap:12px}.st h3 span{color:var(--act)}
+.st ol{margin:0 0 8px;padding-left:22px;font-size:18px}.st p{margin:0 0 8px;max-width:64ch;color:var(--soft)}
+.ks{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:15px;color:var(--soft)}.ks kbd{font:600 15px Barlow,sans-serif;background:var(--key);color:var(--ink);padding:5px 9px;border-radius:3px}
+#fig svg{display:block;width:100%;max-width:420px;margin:6px auto}
+table{width:100%;border-collapse:collapse;font-size:17px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--ln)}th:first-child,td:first-child{text-align:left}
+#tips{padding-bottom:40px;color:var(--soft)}
+@media(min-width:860px){#top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100vh}#dye{grid-row:1/3}#keys{align-self:start}}
+</style>
+<div id="keys" class="w"><div id="kp"></div></div>
+<section id="why" class="w"><div id="fig"></div><div id="steps"></div><p id="tips">Fractions work: type 3/8, or 1-1/2 for one and a half. For degrees and minutes, type 30-15. If your own calculator disagrees, check that it is set to DEG. Some calculators want sin, cos or √ pressed before the number instead of after.</p></section></main>
+<script src="trig.js"></script>
+<script>{
+const { f, parse, dms, JOBS } = TR, $ = i => document.getElementById(i), KEY = 'shop-trig-1';
+const SH = {
+ right: { need: 2, ask: 'Tap a part you know and type it. Any two will do, as long as one is a length.', ch: { c: ['Long side', 118, 108], b: ['Bottom', 184, 252], a: ['Upright', 311, 136], A: ['Angle', 48, 252], B: ['Angle', 300, 24] }, tri: 'M72 222H290V54Z', ex: 'M268 222v-22h22' },
+ any: { need: 3, ask: 'Tap a part you know and type it. You need three, and one has to be a length.', ch: { b: ['Side b', 90, 126], a: ['Side a', 303, 126], c: ['Side c', 180, 252], A: ['Corner A', 48, 252], B: ['Corner B', 312, 252], C: ['Corner C', 215, 24] }, tri: 'M62 222H300L215 54Z', ex: '' } };
+const NAME = { right: { a: 'Upright', b: 'Bottom', c: 'Long side', A: 'Bottom angle', B: 'Top angle' } };
+let S; try { S = JSON.parse(localStorage.getItem(KEY)); } catch { }
+if (!S || !S.right) S = { mode: 'right', right: { in: { b: '4', a: '3' }, ord: ['b', 'a'], on: 'b' }, any: { in: {}, ord: [], on: 'a' }, job: { on: 'hole', in: {}, f: {} }, alt: false };
+let fresh = true;
+const isA = k => /^[ABC]$/.test(k), cur = () => S[S.mode];
+const jIn = () => { const j = S.job; if (!j.in[j.on]) j.in[j.on] = Object.fromEntries(JOBS[j.on].fields.map(x => [x[0], x[2]])); if (!j.f[j.on]) j.f[j.on] = JOBS[j.on].fields[0][0]; return j.in[j.on]; };
+function known() { const c = cur(), o = {}; c.ord.forEach(k => { const v = parse(c.in[k], isA(k)); if (v !== null) o[k] = v; }); return o; }
+const deg = (k, v) => isA(k) ? f(v) + '°' : f(v);
+function draw() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { }
+  ['right', 'any', 'job'].forEach(m => $('m-' + m).setAttribute('aria-pressed', S.mode === m)); $('fig').innerHTML = '';
+  if (S.mode === 'job') return drawJob();
+  const m = S.mode, s = SH[m], c = cur(), k = known(), r = m === 'right' ? TR.right(k) : TR.any(k, S.alt); $('ask').textContent = s.ask;
+  $('pic').innerHTML = `<svg viewBox="0 0 360 280"><path d="${s.tri}" fill="#ffffff14" stroke="#e6e9ff" stroke-width="2.5" stroke-linejoin="round"/><path d="${s.ex}" fill="none" stroke="#e6e9ff" stroke-width="1.5"/>` + Object.entries(s.ch).map(([q, [n, x, y]]) => { const given = q in c.in && c.in[q] !== '', on = c.on === q, val = given ? c.in[q] + (isA(q) ? '°' : '') : r.v && !r.err ? deg(q, r.v[q]) : '', w = isA(q) ? 88 : 94; const fill = given ? '#fff' : val ? '#8df5c4' : '#2434a8', ink = given || val ? '#14205f' : '#fff';
+    return `<g class="chip" data-k="${q}" role="button" tabindex="0" aria-label="${n}${val ? ' ' + val : ', blank'}"><rect x="${x - w / 2}" y="${y - 23}" width="${w}" height="46" rx="4" fill="${fill}" stroke="${on ? '#ff8a5c' : '#e6e9ff'}" stroke-width="${on ? 4 : 1}"/><text x="${x}" y="${y - 6}" text-anchor="middle" font-size="13" fill="${ink}">${n}</text><text x="${x}" y="${y + 15}" text-anchor="middle" font-size="${val.length > 7 ? 17 : 19}" font-weight="700" fill="${ink}">${val || (on ? '_' : '?')}</text></g>`; }).join('') + '</svg>';
+  $('pic').querySelectorAll('.chip').forEach(g => { g.onclick = () => { c.on = g.dataset.k; fresh = true; draw(); }; g.onkeydown = e => { if (e.key === ' ') { e.preventDefault(); g.onclick(); } }; });
+  if (r.need) { const left = s.need - Object.keys(k).length; $('say').textContent = `${left} more to go.`; $('steps').innerHTML = ''; return; }
+  if (r.err) { $('say').textContent = r.err; $('steps').innerHTML = ''; return; }
+  const h = r.steps.find(x => !/ngle|Corner/.test(x.find)) || r.steps[0], an = x => /ngle|Corner/.test(x.find);
+  $('say').innerHTML = `${h.find}<b>${f(h.val)}${an(h) ? '°' : ''}</b>` + (r.both ? `<button class="b" id="alt">Show the other triangle that fits</button>` : ''); if (r.both) $('alt').onclick = () => { S.alt = !S.alt; draw(); };
+  $('steps').innerHTML = '<h2>How it got there</h2>' + r.steps.map(x => `<div class="st"><h3>${x.find}<span>${f(x.val)}${an(x) ? `°, or ${dms(x.val)}` : ''}</span></h3><ol>${x.lines.map(l => `<li>${l}</li>`).join('')}</ol><p>${x.why}</p>${x.keys ? `<div class="ks">On your calculator: ${x.keys.map(q => `<kbd>${q}</kbd>`).join('')}</div>` : ''}</div>`).join('');
+  $('fig').innerHTML = r.pic === 'squares' ? squares(r.v) : r.pic === 'ratio' ? ratio(r.v) : scale(r.v);
+}
+const T = (x, y, s, z = 15, c = 'var(--ink)', a = 'middle') => `<text x="${x}" y="${y}" font-size="${z}" font-weight="600" fill="${c}" text-anchor="${a}" font-family="Barlow,sans-serif">${s}</text>`;
+// The areas on the two short sides fill the area on the long side
+function squares(v) {
+  const { a, b, c } = v, A = [0, 0], C = [b, 0], B = [b, a], q = [[A, C, [b, -b], [0, -b]], [C, B, [b + a, a], [b + a, 0]], [A, B, [b - a, a + b], [-a, b]]], all = q.flat(), x0 = Math.min(...all.map(p => p[0])), x1 = Math.max(...all.map(p => p[0])), y0 = -b, y1 = a + b, s = 330 / Math.max(x1 - x0, y1 - y0), X = p => 15 + (330 - (x1 - x0) * s) / 2 + (p[0] - x0) * s, Y = p => 10 + (y1 - p[1]) * s, P = l => l.map(p => X(p) + ',' + Y(p)).join(' '), mid = l => [l.reduce((t, p) => t + p[0], 0) / 4, l.reduce((t, p) => t + p[1], 0) / 4], side = [b, a, c], col = ['#c9d0ff', '#c9d0ff', '#8df5c4'];
+  return `<svg viewBox="0 0 360 ${(y1 - y0) * s + 20}" role="img" aria-label="A square on each side: ${f(a * a)} plus ${f(b * b)} equals ${f(c * c)}">` + q.map((l, i) => { const m = mid(l), big = side[i] * s > 46; return `<polygon points="${P(l)}" fill="${col[i]}" stroke="#2434a8" stroke-width="1.5"/>` + (big ? T(X(m), Y(m) + 6, f(side[i] ** 2), Math.min(22, side[i] * s / 4), '#14205f') : ''); }).join('') + `<polygon points="${P([A, C, B])}" fill="#2434a8" stroke="#fff" stroke-width="1"/></svg><p style="text-align:center;margin:4px 0;font-size:18px">${f(b * b)} + ${f(a * a)} = ${f(c * c)}</p>`;
+}
+// Same angle, any size: the small triangle has a long side of exactly 1
+function ratio(v) {
+  const k = Math.min(230 / v.b, 190 / v.a), w = v.b * k, h = v.a * k, o = [30, h + 14], t = .45, p = q => `M${o[0]} ${o[1]}h${w * q}v${-h * q}Z`;
+  return `<svg viewBox="0 0 360 ${h + 52}" role="img" aria-label="A small and a large triangle with the same angle"><path d="${p(1)}" fill="#c9d0ff" stroke="#2434a8" stroke-width="2"/><path d="${p(t)}" fill="#8df5c4" stroke="#2434a8" stroke-width="2"/>${T(o[0] + w + 8, o[1] - h / 2 + 5, f(v.a), 16, 'var(--ink)', 'start')}${T(o[0] + w, o[1] + 20, f(v.b), 16, 'var(--ink)', 'end')}</svg><p style="margin:0 0 6px">Both triangles have a ${f(v.A)}° corner. If the small one has a long side of 1, its upright is ${f(v.a / v.c)} and its bottom is ${f(v.b / v.c)}. Yours has a long side of ${f(v.c)}, so everything is ${f(v.c)} times that.</p>`;
+}
+function scale(v) { const A = v.A * Math.PI / 180, C = [v.b * Math.cos(A), v.b * Math.sin(A)], x0 = Math.min(0, C[0]), x1 = Math.max(v.c, C[0]), k = Math.min(250 / (x1 - x0), 200 / C[1]), X = x => 50 + (x - x0) * k + (250 - (x1 - x0) * k) / 2, H = C[1] * k + 34, Y = y => H - y * k; return `<svg viewBox="0 0 360 ${H + 26}" role="img" aria-label="Your triangle drawn to scale"><path d="M${X(0)} ${Y(0)}H${X(v.c)}L${X(C[0])} ${Y(C[1])}Z" fill="#c9d0ff" stroke="#2434a8" stroke-width="2"/>${T(X(0), Y(0) + 19, 'A')}${T(X(v.c), Y(0) + 19, 'B')}${T(X(C[0]), Y(C[1]) - 8, 'C')}</svg><p style="text-align:center;margin:0">Drawn to scale. Does it look like the print?</p>`; }
+function drawJob() {
+  const j = S.job, J = JOBS[j.on], v = jIn(); $('ask').textContent = J.about;
+  $('pic').innerHTML = `<div id="jobs">${Object.entries(JOBS).map(([k, x]) => `<button data-j="${k}" aria-pressed="${k === j.on}">${x.name}</button>`).join('')}</div>` + J.fields.map(([k, n, , a]) => `<button class="fl${j.f[j.on] === k ? ' on' : ''}" data-f="${k}">${n}<b>${v[k] || '_'}${a && v[k] ? '°' : ''}</b></button>`).join('');
+  $('pic').querySelectorAll('[data-j]').forEach(b => b.onclick = () => { j.on = b.dataset.j; fresh = true; draw(); }); $('pic').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { j.f[j.on] = b.dataset.f; fresh = true; draw(); });
+  const k = {}, bad = J.fields.find(([q, , , a]) => (k[q] = parse(v[q], a)) === null), r = bad ? { err: `Enter ${bad[1].toLowerCase()}.` } : J.run(k);
+  if (r.err) { $('say').textContent = r.err; $('steps').innerHTML = ''; return; }
+  $('say').innerHTML = r.pts ? `Every hole is listed below, counterclockwise from hole 1.` : r.out.map((o, i) => i ? `${o[0]}: ${o[1]}` : `${o[0]}<b>${o[1]}</b>`).join('');
+  $('steps').innerHTML = (r.pts ? `<h2>Hole positions</h2><table><tr><th>Hole</th><th>Angle</th><th>X</th><th>Y</th></tr>${r.pts.map((p, i) => `<tr><td>${i + 1}</td><td>${f(p[0])}°</td><td>${(Math.abs(p[1]) < 5e-5 ? 0 : p[1]).toFixed(4)}</td><td>${(Math.abs(p[2]) < 5e-5 ? 0 : p[2]).toFixed(4)}</td></tr>`).join('')}</table>` : '') + `<h2>How it got there</h2><div class="st"><ol>${r.lines.map(l => `<li>${l}</li>`).join('')}</ol><p>${r.why}</p></div>`;
+  if (r.pts) $('fig').innerHTML = bolt(r, k); else if (r.tri) $('fig').innerHTML = jobTri(j.on, k, r);
+}
+function bolt(r, k) { const X = x => 180 + (x - k.cx) / r.r * 110, Y = y => 150 - (y - k.cy) / r.r * 110, p = r.pts[0]; return `<svg viewBox="0 0 360 300" role="img" aria-label="Bolt circle"><circle cx="180" cy="150" r="110" fill="none" stroke="var(--act)" stroke-dasharray="10 4"/><path d="M180 150H${X(p[1])}V${Y(p[2])}Z" fill="#8df5c4" stroke="#2434a8" stroke-width="2"/>${r.pts.map((q, i) => { const s = r.pts.length > 14 && i, dx = (q[1] - k.cx) / r.r, dy = (q[2] - k.cy) / r.r; return `<circle cx="${X(q[1])}" cy="${Y(q[2])}" r="${r.pts.length > 20 ? 4 : 8}" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>` + (s ? '' : T(180 + dx * 132, 155 - dy * 132, i + 1)); }).join('')}</svg>`; }
+function jobTri(on, k, r) {
+  const t = r.tri;
+  if (on === 'tip') { const s = Math.min(180 / k.d, 150 / t.b), w = k.d / 2 * s, h = t.b * s; return `<svg viewBox="0 0 360 ${h + 90}" role="img" aria-label="Drill tip"><path d="M${180 - w} 12h${2 * w}v40l${-w} ${h}l${-w} ${-h}Z" fill="#c9d0ff" stroke="#2434a8" stroke-width="2"/><path d="M180 52h${w}L180 ${52 + h}Z" fill="#8df5c4" stroke="#2434a8" stroke-width="2"/>${T(180 + w / 2, 44, f(k.d / 2), 15, '#14205f')}${T(180 + w + 10, 60 + h / 2, 'tip ' + f(t.b), 16, 'var(--ink)', 'start')}</svg>`; }
+  if (on === 'hex') { const P = [...Array(6)].map((_, i) => [180 + 115 * Math.cos(i * Math.PI / 3), 125 + 115 * Math.sin(i * Math.PI / 3)]), m = [(P[0][0] + P[5][0]) / 2, (P[0][1] + P[5][1]) / 2]; return `<svg viewBox="0 0 360 250" role="img" aria-label="Hex with the small triangle marked"><polygon points="${P.join(' ')}" fill="#c9d0ff" stroke="#2434a8" stroke-width="2"/><path d="M180 125L${P[0]}L${m}Z" fill="#8df5c4" stroke="#2434a8" stroke-width="2"/></svg>`; }
+  const m = Math.max(t.a, t.b), s = Math.min(230 / (t.b || 1e-9), 180 / (t.a || 1e-9)), w = t.b * s, h = t.a * s; return `<svg viewBox="0 0 360 ${h + 62}" role="img" aria-label="Two holes and the triangle between them"><path d="M40 ${h + 24}h${w}v${-h}Z" fill="#c9d0ff" stroke="#2434a8" stroke-width="2"/><circle cx="40" cy="${h + 24}" r="9" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><circle cx="${40 + w}" cy="24" r="9" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>${T(40 + w / 2, h + 46, 'X ' + f(t.b))}${T(50 + w, 28 + h / 2, 'Y ' + f(t.a), 15, 'var(--ink)', 'start')}</svg>`;
+}
+const K = ['7', '8', '9', 'Back', '4', '5', '6', 'Next', '1', '2', '3', 'Clear all', '-', '0', '.', '/'];
+$('kp').innerHTML = K.map(k => `<button data-k="${k}"${k.length > 1 ? ' class="s"' : k === '-' ? ' aria-label="dash or minus"' : ''}>${k === '-' ? '−' : k}</button>`).join('');
+$('kp').onclick = e => { const b = e.target.closest('button'); if (b) press(b.dataset.k); };
+function press(k) {
+  const job = S.mode === 'job', c = cur(), box = job ? jIn() : c.in, id = job ? S.job.f[S.job.on] : c.on;
+  if (k === 'Next') { const l = job ? JOBS[S.job.on].fields.map(x => x[0]) : Object.keys(SH[S.mode].ch), n = l[(l.indexOf(id) + 1) % l.length]; if (job) S.job.f[S.job.on] = n; else c.on = n; fresh = true; return draw(); }
+  if (k === 'Clear all') { if (job) Object.keys(box).forEach(q => box[q] = ''); else { c.in = {}; c.ord = []; S.alt = false; } fresh = true; return draw(); }
+  let s = box[id] || ''; if (k === 'Back') s = fresh && s ? '' : s.slice(0, -1); else s = (fresh ? '' : s) + k; if (s.length > 9) return; fresh = false; box[id] = s;
+  if (!job) { c.ord = c.ord.filter(q => q !== id); if (s) { c.ord.push(id); while (c.ord.length > SH[S.mode].need) delete c.in[c.ord.shift()]; } else delete box[id]; }
+  draw();
+}
+addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const k = /^[\d.\/\-]$/.test(e.key) ? e.key : { Backspace: 'Back', Enter: 'Next' }[e.key]; if (!k || (e.key === 'Enter' && e.target.closest('button'))) return; e.preventDefault(); press(k); });
+['right', 'any', 'job'].forEach(m => $('m-' + m).onclick = () => { S.mode = m; fresh = true; draw(); });
+draw();
+}</script></body></html>
