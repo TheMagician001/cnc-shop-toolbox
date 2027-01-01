@@ -20,7 +20,7 @@ Designed by Ricardo Pimentel, a working machinist. **Vibe coded** with Claude.
 - Switches metric threads between millimeters and inches
 - Gives outside metric thread sizes for lathe work, classes 6g and 4g6g
 - Works out percent of thread for cutting and forming taps
-- Scientific calculator that shows every step, with inch and millimeter keys
+- Scientific calculator that shows every step, with inch and millimeter keys and a tappable history
 - Troubleshooting for common milling, drilling, tapping and boring problems
 - Finds the closest number, letter or fraction drill to a size
 - Shows the steps, so you can see why the answer is right

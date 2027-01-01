@@ -44,5 +44,7 @@ function press(keys, k) {
   l.push(k); return l;
 }
 const back = keys => { const l = keys.slice(), e = l.pop(); if (isNum(e) && e.length > 1 && e !== '0.') l.push(e.slice(0, -1)); return l; };
-const M = { run, text, press, back, show, FN, OPS }; root.CALC = M; if (typeof module !== 'undefined') module.exports = M;
+// Turns a written sum back into keys, for answers saved before the keys were kept
+const keysOf = t => t.match(/(?:sin|cos|tan)⁻¹|sin|cos|tan|√|²|[()π^+−×÷]|[\d.]+/g) || [];
+const M = { run, keysOf, text, press, back, show, FN, OPS }; root.CALC = M; if (typeof module !== 'undefined') module.exports = M;
 })(typeof window !== 'undefined' ? window : globalThis);
