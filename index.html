@@ -17,7 +17,7 @@ button{font:600 16px/1.15 Barlow,system-ui,sans-serif;color:inherit;border:0;cur
 <style>
 #dye{background:var(--dye);color:#fff}.w{max-width:1040px;margin:auto;padding:0 16px}
 #dye .w{padding-top:12px}.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;padding:3px;border-radius:8px;background:#0000002e}#dye .seg button{min-height:42px;padding:4px;background:none;color:#fff;border-radius:6px}#dye .seg button[aria-pressed=true]{background:#fff;color:var(--dye)}
-#bar{display:flex;align-items:center;gap:12px}#bar button{flex:none;white-space:nowrap;min-height:44px;padding:0 14px 0 10px;border-radius:8px;background:#ffffff1c;color:#fff}#bar strong{font-size:21px;line-height:1.15}
+#bar{display:flex;align-items:center;gap:12px}#bar button{flex:none;white-space:nowrap;min-height:44px;padding:0 14px 0 10px;border-radius:8px;background:#ffffff1c;color:#fff}#bar strong{font-size:21px;line-height:1.15}#bar #th{margin-left:auto;padding:0 14px}@media(max-width:420px){#bar:has(#th:not([hidden])){gap:8px}#bar:has(#th:not([hidden])) strong{font-size:18px;white-space:nowrap}}
 h1{font-size:16px;line-height:1.35;margin:10px 0 0;font-weight:500;color:#dfe3ff}h1:empty{display:none}#tri{margin-top:12px}
 #pic svg{display:block;width:100%;max-width:470px;margin:auto}
 #pic .chip{cursor:pointer}
@@ -36,11 +36,11 @@ body.home{background:var(--dye)}body.fix #dye .w{padding-bottom:14px}#ask+#pic>.
 #pic:has(#cx){padding-bottom:12px}#cx{margin-top:10px;padding:10px 14px 12px;border-radius:8px;background:#0000002e;text-align:right}#cx div{min-height:30px;font-size:21px;line-height:1.4;overflow-wrap:anywhere;color:#fff}#cx b{display:block;min-height:46px;font-size:40px;line-height:1.15;font-weight:700;color:var(--ans);overflow-wrap:anywhere}#cx b.try{color:#dfe3ff;opacity:.75}#cx p{margin:0;min-height:46px;font-size:16px;line-height:1.4;color:#ffdf8a;text-align:left}#cx small{font-size:15px;color:#dfe3ff}#cx span{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:4px}#cx button{flex:none;min-height:44px;padding:0 14px;border-radius:6px;background:#ffffff24;color:#fff}
 </style>
 <div id="get" hidden><button id="get-yes">Install this app</button><button id="get-no" aria-label="Hide the install button">✕</button></div>
-<main id="top"><section id="dye"><div class="w"><div id="bar"><button id="back"></button><strong id="job"></strong></div><div id="tri" class="seg"><button id="m-right">Square corner</button><button id="m-any">No square corner</button></div><h1 id="ask"></h1><div id="pic"></div><div id="say" aria-live="polite"></div></div></section>
+<main id="top"><section id="dye"><div class="w"><div id="bar"><button id="back"></button><strong id="job"></strong><button id="th" hidden>History</button></div><div id="tri" class="seg"><button id="m-right">Square corner</button><button id="m-any">No square corner</button></div><h1 id="ask"></h1><div id="pic"></div><div id="say" aria-live="polite"></div></div></section>
 <style>
 #kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:8px 0;max-width:470px;margin:auto}#kp button{min-height:48px;background:var(--key);border-radius:4px;font-size:22px}#kp .s{font-size:16px}
 #ck{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:8px 0;max-width:470px;margin:auto}#ck button{min-height:48px;padding:0;background:var(--key);border-radius:4px;font-size:22px}#ck .s{font-size:16px}#ck .o{color:var(--act)}#ck [aria-pressed=true]{background:var(--dye);color:#fff}#ck .eq{grid-column:span 2;background:var(--dye);color:#fff;font-size:26px}
-.tp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:5px 0;border-bottom:1px solid var(--ln)}.tp button{min-height:48px;padding:6px 10px;border-radius:4px;background:none;text-align:left;font-size:18px;font-weight:500;overflow-wrap:anywhere}.tp button+button{max-width:46vw;background:var(--key);color:var(--act);text-align:right;font-weight:700}.tp button:active{background:var(--ln)}
+.tp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:5px 0;border-bottom:1px solid var(--ln)}.tp button{min-height:48px;padding:6px 10px;border-radius:4px;background:none;text-align:left;font-size:18px;font-weight:500;overflow-wrap:anywhere}.tp button+button{max-width:46vw;background:var(--key);color:var(--act);text-align:right;font-weight:700}#steps .tr{display:block;width:100%;padding:12px 10px;border-bottom:1px solid var(--ln);background:none;text-align:left;font-size:18px;font-weight:500;overflow-wrap:anywhere}#steps .tr:active{background:var(--key)}.tr b{display:block;margin-top:3px;color:var(--act);font-size:17px}.tp button:active{background:var(--ln)}
 #why h2{font-size:24px;line-height:1.15;margin:18px 0 4px}.st{border-top:1px solid var(--ln);padding:14px 0}.st h3{margin:0 0 6px;font-size:19px;display:flex;justify-content:space-between;gap:12px}.st h3 span{color:var(--act)}
 .row{cursor:pointer}.row:hover{background:var(--key)}.row.on{background:var(--key);font-weight:700}.row button{background:none;padding:6px 0;text-align:left;min-height:32px;font-size:17px}
 .st ol{margin:0 0 8px;padding-left:22px;font-size:18px}.st p{margin:0 0 8px;max-width:64ch;color:var(--soft)}
@@ -71,6 +71,7 @@ const isA = k => /^[ABC]$/.test(k), cur = () => S[S.mode];
 // Some jobs work in more than one direction: the first is the job itself, the rest are in alt
 if (!S.job.m) S.job.m = {}; S.fix = { i: null, q: '' };
 if (!S.calc) S.calc = { keys: [], deg: true, inv: false, done: false, mem: null, tape: [] };
+if (!S.tris) S.tris = []; let triOpen = false, touched = false;
 S.calc.hist = false; S.calc.tape = S.calc.tape.map(x => Array.isArray(x) ? { t: x[0], v: x[1], k: CALC.keysOf(x[0]), deg: true, at: 0 } : x);
 const JM = () => { const J = JOBS[S.job.on]; return { ...J, ...((J.alt || [])[(S.job.m[S.job.on] || 0) - 1] || {}) }; };
 const jIn = () => { const j = S.job, F = JM().fields, b = j.in[j.on] = j.in[j.on] || {}; F.forEach(x => { if (b[x[0]] === undefined) b[x[0]] = x[2]; }); if (!F.some(x => x[0] === j.f[j.on])) j.f[j.on] = F[0][0]; return b; };
@@ -79,9 +80,9 @@ const deg = (k, v) => isA(k) ? f(v) + '°' : f(v);
 function draw() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { }
   const home = S.mode === 'home', fix = S.mode === 'fix', calc = S.mode === 'calc', tri = S.mode === 'right' || S.mode === 'any', menu = S.mode === 'job' && !S.job.open; keepBack(!home);
-  document.body.className = home || menu ? 'home' : fix || (calc && S.calc.hist) ? 'fix' : ''; ['right', 'any'].forEach(m => $('m-' + m).setAttribute('aria-pressed', S.mode === m)); $('tri').hidden = !tri; $('bar').hidden = home; $('keys').hidden = home || menu || fix; $('why').hidden = home || menu; $('say').hidden = home || menu || fix || calc; $('kp').hidden = calc; $('ck').hidden = !calc; if (calc && S.calc.hist) $('keys').hidden = true;
-  $('back').textContent = S.mode === 'job' && !menu ? '‹ All jobs' : fix && S.fix.i !== null ? '‹ All problems' : calc && S.calc.hist ? '‹ Calculator' : '‹ Home'; $('job').textContent = tri ? 'Trig calculator' : S.mode === 'card' ? 'Drills and taps' : fix ? 'Troubleshooting' : calc ? (S.calc.hist ? 'History' : 'Calculator') : 'Shop jobs'; $('fig').innerHTML = ''; $('tips').hidden = S.mode === 'card' || fix || calc; $('ctips').hidden = S.mode !== 'card';
-  if (home) return drawHome(); if (fix) return drawFix(); if (calc) return drawCalc();
+  document.body.className = home || menu ? 'home' : fix || (calc && S.calc.hist) || (tri && triOpen) ? 'fix' : ''; ['right', 'any'].forEach(m => $('m-' + m).setAttribute('aria-pressed', S.mode === m)); $('tri').hidden = !tri; $('bar').hidden = home; $('keys').hidden = home || menu || fix; $('why').hidden = home || menu; $('say').hidden = home || menu || fix || calc; $('kp').hidden = calc; $('ck').hidden = !calc; if (calc && S.calc.hist) $('keys').hidden = true; $('th').hidden = !tri || triOpen; if (tri && triOpen) { $('keys').hidden = $('say').hidden = $('tri').hidden = true; }
+  $('back').textContent = S.mode === 'job' && !menu ? '‹ All jobs' : fix && S.fix.i !== null ? '‹ All problems' : calc && S.calc.hist ? '‹ Calculator' : tri && triOpen ? '‹ Triangle' : '‹ Home'; $('job').textContent = tri ? (triOpen ? 'History' : 'Trig calculator') : S.mode === 'card' ? 'Drills and taps' : fix ? 'Troubleshooting' : calc ? (S.calc.hist ? 'History' : 'Calculator') : 'Shop jobs'; $('fig').innerHTML = ''; $('tips').hidden = S.mode === 'card' || fix || calc || (tri && triOpen); $('ctips').hidden = S.mode !== 'card';
+  if (home) return drawHome(); if (fix) return drawFix(); if (calc) return drawCalc(); if (tri && triOpen) return drawTris();
   if (S.mode === 'card') return drawCard();
   if (S.mode === 'job') return drawJob();
   const m = S.mode, s = SH[m], c = cur(), k = known(), r = m === 'right' ? TR.right(k) : TR.any(k, S.alt); $('ask').textContent = s.ask;
@@ -91,7 +92,7 @@ function draw() {
   if (r.need) { const left = s.need - Object.keys(k).length; $('say').textContent = `${left} more to go.`; $('steps').innerHTML = ''; return; }
   if (r.err) { $('say').textContent = r.err; $('steps').innerHTML = ''; return; }
   const h = r.steps.find(x => !/ngle|Corner/.test(x.find)) || r.steps[0], an = x => /ngle|Corner/.test(x.find);
-  $('say').innerHTML = `${h.find}<b>${f(h.val)}${an(h) ? '°' : ''}</b>` + (r.both ? `<button class="b" id="alt">Show the other triangle that fits</button>` : ''); if (r.both) $('alt').onclick = () => { S.alt = !S.alt; draw(); };
+  $('say').innerHTML = `${h.find}<b>${f(h.val)}${an(h) ? '°' : ''}</b>` + (r.both ? `<button class="b" id="alt">Show the other triangle that fits</button>` : ''); if (r.both) $('alt').onclick = () => { S.alt = !S.alt; touched = true; draw(); };
   $('steps').innerHTML = '<h2>How it got there</h2>' + r.steps.map(x => `<div class="st"><h3>${x.find}<span>${f(x.val)}${an(x) ? `°, or ${dms(x.val)}` : ''}</span></h3><ol>${x.lines.map(l => `<li>${l}</li>`).join('')}</ol><p>${x.why}</p>${x.keys ? `<div class="ks">On your calculator: ${x.keys.map(q => `<kbd>${q}</kbd>`).join('')}</div>` : ''}</div>`).join('');
   $('fig').innerHTML = r.pic === 'squares' ? squares(r.v) : r.pic === 'ratio' ? ratio(r.v) : scale(r.v);
 }
@@ -112,6 +113,22 @@ function drawHome() {
   $('pic').innerHTML = `<div id="home"><img src="icon-192.png" alt=""><h2>CNC Shop Toolbox</h2>` + [['tri', 'Trig calculator', 'Triangles with or without a square corner'], ['job', 'Shop jobs', 'Countersink comp, RPM, feeds, bolt circles and more'], ['card', 'Drills and taps', 'Tap drills, pin sizes and drill sizes'], ['fix', 'Troubleshooting', 'What you see, and what to check first'], ['calc', 'Calculator', 'Scientific, and it shows every step']].map(([k, n, d]) => `<button id="m-${k}">${n}<small>${d}</small></button>`).join('') + '</div>';
   $('m-tri').onclick = () => go(S.tri || 'right'); $('m-card').onclick = () => go('card'); $('m-job').onclick = () => { S.job.open = false; go('job'); }; $('m-fix').onclick = () => { S.fix = { i: null, q: '' }; go('fix'); }; $('m-calc').onclick = () => { S.calc.hist = false; go('calc'); };
 }
+const dayName = n => { const day = x => new Date(x).toDateString(), y = new Date(); y.setDate(y.getDate() - 1); return !n ? 'Earlier' : day(n) === day(Date.now()) ? 'Today' : day(n) === y.toDateString() ? 'Yesterday' : new Date(n).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }); };
+// Triangles solve while you type, so there is no = key to save on. A triangle is kept once you move on from it.
+const TN = (m, k) => NAME[m] ? NAME[m][k] : (isA(k) ? 'Corner ' : 'Side ') + k;
+function keepTri() {
+  if (!touched || (S.mode !== 'right' && S.mode !== 'any')) return;
+  const m = S.mode, c = cur(), k = known(), r = m === 'right' ? TR.right(k) : TR.any(k, S.alt); if (r.need || r.err || Object.keys(k).length !== c.ord.length) return;
+  const alt = !!(r.both && S.alt), id = x => JSON.stringify([x.m, x.alt, Object.keys(x.in).sort().map(q => [q, x.in[q]])]), e = { m, alt, in: { ...c.in }, ord: c.ord.slice(), got: Object.keys(SH[m].ch).filter(q => !(q in k)).map(q => [q, r.v[q]]), at: Date.now() };
+  S.tris = [e, ...S.tris.filter(x => id(x) !== id(e))].slice(0, 200); touched = false; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { }
+}
+function drawTris() {
+  let last = '', sure = false; const L = S.tris;
+  $('ask').textContent = L.length ? 'Tap a triangle to put it back on the screen.' : 'Nothing here yet. Each triangle you solve is saved when you move on to the next one.'; $('pic').innerHTML = '';
+  $('steps').innerHTML = L.map((x, i) => { const n = dayName(x.at), h = n === last ? '' : `<h2>${n}</h2>`; last = n; return h + `<button class="tr" data-t="${i}">${x.ord.map(q => `${TN(x.m, q)} ${esc(x.in[q])}${isA(q) ? '°' : ''}`).join(', ')}${x.m === 'any' ? ' (no square corner)' : ''}<b>${x.got.map(([q, v]) => `${TN(x.m, q)} ${deg(q, v)}`).join(', ')}</b></button>`; }).join('') + (L.length ? '<p class="from"><button class="b" id="wipe">Erase all history</button></p>' : '');
+  $('steps').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { const x = L[+b.dataset.t]; S.mode = S.tri = x.m; S[x.m] = { in: { ...x.in }, ord: x.ord.slice(), on: x.ord[x.ord.length - 1] }; S.alt = x.alt; touched = false; triOpen = false; fresh = true; draw(); scrollTo(0, 0); });
+  if ($('wipe')) $('wipe').onclick = () => { if (!sure) { sure = true; $('wipe').textContent = 'Tap again to erase everything'; return; } S.tris = []; draw(); };
+}
 // Every sum you finish, newest first. Tap the sum to put it back on the screen, or tap the answer to use just the number.
 const line = (x, i) => `<div class="tp"><button data-e="${i}" aria-label="Put back ${esc(x.t)}">${esc(x.t)}</button><button data-a="${i}" aria-label="Use the answer ${CALC.show(x.v)}">${CALC.show(x.v)}</button></div>`;
 function tapLines() {
@@ -121,9 +138,9 @@ function tapLines() {
 }
 function keep(k, v) { const c = S.calc, t = CALC.text(k); if (c.tape[0] && c.tape[0].t === t && c.tape[0].deg === c.deg) c.tape.shift(); c.tape = [{ t, v, k: k.slice(), deg: c.deg, at: Date.now() }, ...c.tape].slice(0, 200); }
 function drawHist() {
-  const c = S.calc, day = n => new Date(n).toDateString(), now = Date.now(), name = n => !n ? 'Earlier' : day(n) === day(now) ? 'Today' : day(n) === day(now - 864e5) ? 'Yesterday' : new Date(n).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }); let last = '', sure = false;
+  const c = S.calc; let last = '', sure = false;
   $('ask').textContent = c.tape.length ? 'Tap the left side to put the whole equation back. Tap the right side to use just the answer.' : 'Nothing here yet. Every equation you finish with = shows up on this page.'; $('pic').innerHTML = '';
-  $('steps').innerHTML = c.tape.map((x, i) => { const n = name(x.at), h = n === last ? '' : `<h2>${n}</h2>`; last = n; return h + line(x, i); }).join('') + (c.tape.length ? '<p class="from"><button class="b" id="wipe">Erase all history</button></p>' : '');
+  $('steps').innerHTML = c.tape.map((x, i) => { const n = dayName(x.at), h = n === last ? '' : `<h2>${n}</h2>`; last = n; return h + line(x, i); }).join('') + (c.tape.length ? '<p class="from"><button class="b" id="wipe">Erase all history</button></p>' : '');
   tapLines(); if ($('wipe')) $('wipe').onclick = () => { if (!sure) { sure = true; $('wipe').textContent = 'Tap again to erase everything'; return; } c.tape = []; draw(); };
 }
 // The scientific calculator. Each key is [what it adds or does, label, style].
@@ -317,11 +334,12 @@ function press(k) {
     if (k === 'Clear all') s = ''; else if (k === 'Back') s = fresh ? '' : s.slice(0, -1); else s = (fresh ? '' : s) + k;
     if (s.length > 12) return; fresh = false; c.in[on] = s; return draw(); }
   if (S.mode === 'home' || S.mode === 'fix' || S.mode === 'calc' || (S.mode === 'job' && !S.job.open)) return;
+  if (fresh || k === 'Clear all') keepTri();
   const job = S.mode === 'job', c = cur(), box = job ? jIn() : c.in, id = job ? S.job.f[S.job.on] : c.on;
   if (k === 'Next') { const l = job ? JM().fields.map(x => x[0]) : Object.keys(SH[S.mode].ch), n = l[(l.indexOf(id) + 1) % l.length]; if (job) S.job.f[S.job.on] = n; else c.on = n; fresh = true; return draw(); }
   if (k === 'Clear all') { if (job) Object.keys(box).forEach(q => box[q] = ''); else { c.in = {}; c.ord = []; S.alt = false; } fresh = true; return draw(); }
   let s = box[id] || ''; if (k === 'Back') s = fresh && s ? '' : s.slice(0, -1); else s = (fresh ? '' : s) + k; if (s.length > 9) return; fresh = false; box[id] = s;
-  if (!job) { c.ord = c.ord.filter(q => q !== id); if (s) { c.ord.push(id); while (c.ord.length > SH[S.mode].need) delete c.in[c.ord.shift()]; } else delete box[id]; }
+  if (!job) { c.ord = c.ord.filter(q => q !== id); if (s) { c.ord.push(id); while (c.ord.length > SH[S.mode].need) delete c.in[c.ord.shift()]; } else delete box[id]; touched = true; }
   draw();
 }
 addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || e.target.id === 'find' || S.mode === 'home' || S.mode === 'fix') return;
@@ -329,10 +347,11 @@ addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || e.t
   const k = /^[\d.\/\-]$/.test(e.key) ? e.key : S.mode === 'card' && S.card.on === 'drill' && /^[a-z]$/i.test(e.key) ? e.key.toUpperCase() : { Backspace: 'Back', Enter: 'Next' }[e.key]; if (!k || (e.key === 'Enter' && e.target.closest('button'))) return; e.preventDefault(); press(k); });
 // Lets the phone's own back button go up one step instead of closing the app
 var held = false; function keepBack(on) { try { if (on && !held) { history.pushState({}, ''); held = true; } else if (!on && held) { held = false; history.back(); } } catch { } }
-const go = m => { S.mode = m; fresh = true; draw(); scrollTo(0, 0); };
+const go = m => { keepTri(); triOpen = false; S.mode = m; fresh = true; draw(); scrollTo(0, 0); };
 ['right', 'any'].forEach(m => $('m-' + m).onclick = () => { S.tri = m; go(m); });
 // One step up: from a job to the list, and from a list to Home
-const up = () => { if (S.mode === 'job' && S.job.open) S.job.open = false; else if (S.mode === 'fix' && S.fix.i !== null) S.fix.i = null; else if (S.mode === 'calc' && S.calc.hist) S.calc.hist = false; else S.mode = 'home'; fresh = true; draw(); scrollTo(0, 0); };
+const up = () => { keepTri(); if (triOpen) triOpen = false; else if (S.mode === 'job' && S.job.open) S.job.open = false; else if (S.mode === 'fix' && S.fix.i !== null) S.fix.i = null; else if (S.mode === 'calc' && S.calc.hist) S.calc.hist = false; else S.mode = 'home'; fresh = true; draw(); scrollTo(0, 0); };
+$('th').onclick = () => { keepTri(); triOpen = true; draw(); scrollTo(0, 0); }; document.addEventListener('visibilitychange', () => { if (document.hidden) keepTri(); });
 $('back').onclick = up; addEventListener('popstate', () => { if (held) { held = false; up(); } });
 S.mode = 'home';
 draw();

@@ -8,6 +8,7 @@ Designed by Ricardo Pimentel, a working machinist. **Vibe coded** with Claude.
 
 - Solves triangles with a square corner
 - Solves triangles without a square corner
+- Keeps a history of the triangles you solve, and puts one back with a tap
 - Handles common shop jobs
 - Works out the Z move to change a countersink diameter
 - Turns surface speed into spindle RPM, and back
