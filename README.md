@@ -12,7 +12,7 @@ Designed by Ricardo Pimentel, a working machinist. **Vibe coded** with Claude.
 - Handles common shop jobs
 - Works out the Z move to change a countersink diameter
 - Turns surface speed into spindle RPM, and back
-- Works out table feed and feed per tooth
+- Works out table feed and feed per tooth, from RPM or surface speed (SFM)
 - Gives hex sizes from flats or corners, with the X and Y of every corner
 - Tells you what your calipers should read between two holes
 - Checks true position, with bonus tolerance

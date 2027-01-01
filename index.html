@@ -73,7 +73,7 @@ if (!S.job.m) S.job.m = {}; S.fix = { i: null, q: '' };
 if (!S.calc) S.calc = { keys: [], deg: true, inv: false, done: false, mem: null, tape: [] };
 if (!S.tris) S.tris = []; let triOpen = false, touched = false;
 S.calc.hist = false; S.calc.tape = S.calc.tape.map(x => Array.isArray(x) ? { t: x[0], v: x[1], k: CALC.keysOf(x[0]), deg: true, at: 0 } : x);
-const JM = () => { const J = JOBS[S.job.on]; return { ...J, ...((J.alt || [])[(S.job.m[S.job.on] || 0) - 1] || {}) }; };
+const JM = () => { const J = JOBS[S.job.on], x = { ...J, ...((J.alt || [])[(S.job.m[S.job.on] || 0) - 1] || {}) }; return J.sfm && S.job.sfm ? { ...x, ...J.sfm(x) } : x; };
 const jIn = () => { const j = S.job, F = JM().fields, b = j.in[j.on] = j.in[j.on] || {}; F.forEach(x => { if (b[x[0]] === undefined) b[x[0]] = x[2]; }); if (!F.some(x => x[0] === j.f[j.on])) j.f[j.on] = F[0][0]; return b; };
 function known() { const c = cur(), o = {}; c.ord.forEach(k => { const v = parse(c.in[k], isA(k)); if (v !== null) o[k] = v; }); return o; }
 const deg = (k, v) => isA(k) ? f(v) + '°' : f(v);
@@ -192,8 +192,9 @@ function drawJob() {
     $('pic').innerHTML = `<div id="jobs">${Object.entries(JOBS).map(([k, x]) => `<button data-j="${k}">${x.name}<small>${x.tag}</small></button>`).join('')}</div>`;
     $('pic').querySelectorAll('[data-j]').forEach(b => b.onclick = () => { j.on = b.dataset.j; j.open = true; fresh = true; draw(); scrollTo(0, 0); }); return;
   }
-  $('pic').innerHTML = (modes.length ? `<div id="how" class="seg m">${modes.map((x, i) => `<button data-m="${i}" aria-pressed="${i === (j.m[j.on] || 0)}">${x.mode}</button>`).join('')}</div>` : '') + `<div id="in"${J.fields.length > 3 ? ' class="two"' : ''}>` + J.fields.map(([k, n, , a]) => `<button class="fl${j.f[j.on] === k ? ' on' : ''}" data-f="${k}">${n}<b>${v[k] || '_'}${a && v[k] ? '°' : ''}</b></button>`).join('') + '</div>' + (J.picks ? `<div id="pc">${J.picks[1].map(p => `<button data-q="${p}" aria-pressed="${v[J.picks[0]] === p}">${p}°</button>`).join('')}</div>` : '');
+  $('pic').innerHTML = (modes.length ? `<div id="how" class="seg m">${modes.map((x, i) => `<button data-m="${i}" aria-pressed="${i === (j.m[j.on] || 0)}">${x.mode}</button>`).join('')}</div>` : '') + (J.sfm ? `<div id="by" class="seg m">${['RPM', 'SFM'].map((x, i) => `<button data-by="${i}" aria-pressed="${i === (j.sfm ? 1 : 0)}">${x}</button>`).join('')}</div>` : '') + `<div id="in"${J.fields.length > 3 ? ' class="two"' : ''}>` + J.fields.map(([k, n, , a]) => `<button class="fl${j.f[j.on] === k ? ' on' : ''}" data-f="${k}">${n}<b>${v[k] || '_'}${a && v[k] ? '°' : ''}</b></button>`).join('') + '</div>' + (J.picks ? `<div id="pc">${J.picks[1].map(p => `<button data-q="${p}" aria-pressed="${v[J.picks[0]] === p}">${p}°</button>`).join('')}</div>` : '');
   $('pic').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { j.m[j.on] = +b.dataset.m; fresh = true; draw(); });
+  $('pic').querySelectorAll('[data-by]').forEach(b => b.onclick = () => { j.sfm = +b.dataset.by; fresh = true; draw(); });
   $('pic').querySelectorAll('[data-q]').forEach(b => b.onclick = () => { v[J.picks[0]] = b.dataset.q; j.f[j.on] = J.fields[0][0]; fresh = true; draw(); });
   $('pic').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { j.f[j.on] = b.dataset.f; fresh = true; draw(); });
   const k = {}, bad = J.fields.find(([q, , , a]) => (k[q] = parse(v[q], a)) === null), r = bad ? { err: `Fill in this one: ${bad[1]}` } : J.run(k);
