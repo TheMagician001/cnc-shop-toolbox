@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>CNC Shop Toolbox</title>
-<meta name="claude:search" content="A calculator for machinists, made for a phone. Tap the side or angle you know on the triangle picture, type it on a big keypad, and it solves the rest and shows each step and why it works. Includes right triangles, triangles without a square corner, bolt circles, hole-to-hole distance, surface speed to RPM, countersink depth compensation, drill points and hexes. A drill and tap section looks up tap drills for inch, metric and pipe threads, shows metric hole sizes in millimeters or inches, and finds the closest number, letter or fraction drill to a size. Layout-dye blue with scribed lines.">
+<meta name="claude:search" content="A calculator for machinists, made for a phone. Tap the side or angle you know on the triangle picture, type it on a big keypad, and it solves the rest and shows each step and why it works. Includes right triangles, triangles without a square corner, bolt circles, hole-to-hole distance, surface speed to RPM, countersink depth compensation, drill points and hexes. A drill and tap section looks up tap drills for inch, metric and pipe threads, shows metric hole sizes in millimeters or inches, and finds the closest number, letter or fraction drill to a size. A scientific calculator shows each step. Layout-dye blue with scribed lines.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- phone app --><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Shop Toolbox"><meta name="theme-color" content="#2434a8"><!-- /phone app -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&display=swap">
@@ -33,11 +33,14 @@ h1{font-size:16px;line-height:1.35;margin:10px 0 0;font-weight:500;color:#dfe3ff
 body.home{background:var(--dye)}body.fix #dye .w{padding-bottom:14px}#ask+#pic>.seg{margin-top:10px}#find{width:100%;min-height:50px;margin-top:12px;padding:0 14px;border:0;border-radius:6px;background:#fff;color:#14205f;font:inherit}
 .pb{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 0;background:none;border-bottom:1px solid var(--ln);text-align:left;font-size:18px}.pb small{font-size:15px;color:var(--soft);font-weight:500}
 .ck{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--ln)}.ck input{width:28px;height:28px;margin:0;flex:none;accent-color:var(--dye)}.ck b{display:block}.ck i{font-style:normal;color:var(--soft)}.ck:has(:checked) b{text-decoration:line-through;color:var(--soft)}.from{padding:14px 0 40px;margin:0;color:var(--soft)}.from a{color:var(--act)}#in.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}#in.two .fl{flex-direction:column;align-items:stretch;justify-content:center;gap:2px;min-height:60px;padding:6px 10px;border:1px solid #ffffff60;border-radius:6px;font-size:15px;text-align:left}#in.two .fl b{text-align:left}
+#cx{margin:10px 0 12px;padding:10px 14px 12px;border-radius:8px;background:#0000002e;text-align:right}#cx div{min-height:30px;font-size:21px;line-height:1.4;overflow-wrap:anywhere;color:#fff}#cx b{display:block;min-height:46px;font-size:40px;line-height:1.15;font-weight:700;color:var(--ans);overflow-wrap:anywhere}#cx b.try{color:#dfe3ff;opacity:.75}#cx p{margin:0;min-height:46px;font-size:16px;line-height:1.4;color:#ffdf8a;text-align:left}#cx small{font-size:15px;color:#dfe3ff}
 </style>
 <div id="get" hidden><button id="get-yes">Install this app</button><button id="get-no" aria-label="Hide the install button">✕</button></div>
 <main id="top"><section id="dye"><div class="w"><div id="bar"><button id="back"></button><strong id="job"></strong></div><div id="tri" class="seg"><button id="m-right">Square corner</button><button id="m-any">No square corner</button></div><h1 id="ask"></h1><div id="pic"></div><div id="say" aria-live="polite"></div></div></section>
 <style>
 #kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:8px 0;max-width:470px;margin:auto}#kp button{min-height:48px;background:var(--key);border-radius:4px;font-size:22px}#kp .s{font-size:16px}
+#ck{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:8px 0;max-width:470px;margin:auto}#ck button{min-height:48px;padding:0;background:var(--key);border-radius:4px;font-size:22px}#ck .s{font-size:16px}#ck .o{color:var(--act)}#ck [aria-pressed=true]{background:var(--dye);color:#fff}#ck .eq{grid-column:span 2;background:var(--dye);color:#fff;font-size:26px}
+.tp{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;width:100%;min-height:48px;align-items:center;padding:8px 0;background:none;border-bottom:1px solid var(--ln);text-align:left;font-size:17px;font-weight:500;overflow-wrap:anywhere}.tp b{color:var(--act);margin-left:auto}
 #why h2{font-size:24px;line-height:1.15;margin:18px 0 4px}.st{border-top:1px solid var(--ln);padding:14px 0}.st h3{margin:0 0 6px;font-size:19px;display:flex;justify-content:space-between;gap:12px}.st h3 span{color:var(--act)}
 .row{cursor:pointer}.row:hover{background:var(--key)}.row.on{background:var(--key);font-weight:700}.row button{background:none;padding:6px 0;text-align:left;min-height:32px;font-size:17px}
 .st ol{margin:0 0 8px;padding-left:22px;font-size:18px}.st p{margin:0 0 8px;max-width:64ch;color:var(--soft)}
@@ -47,9 +50,9 @@ table{width:100%;border-collapse:collapse;font-size:17px;font-variant-numeric:ta
 #tips,#ctips{padding-bottom:40px;color:var(--soft)}
 @media(min-width:860px){#top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100vh}#dye{grid-row:1/3}#keys{align-self:start}body.home #top{display:block}body.home #jobs{grid-template-columns:repeat(4,1fr)}}
 </style>
-<div id="keys" class="w"><div id="kp"></div></div>
+<div id="keys" class="w"><div id="kp"></div><div id="ck" hidden></div></div>
 <section id="why" class="w"><div id="fig"></div><div id="steps"></div><p id="tips">Fractions work: type 3/8, or 1-1/2 for one and a half. For degrees and minutes, type 30-15. If your own calculator disagrees, check that it is set to DEG. Some calculators want sin, cos or √ pressed before the number instead of after.</p><p id="ctips" hidden></p></section></main>
-<script src="trig.js"></script><script src="drills.js"></script><script src="threads.js"></script><script src="forming.js"></script><script src="metric.js"></script><script src="outside.js"></script><script src="balax.js"></script><script src="fixes.js"></script>
+<script src="trig.js"></script><script src="drills.js"></script><script src="threads.js"></script><script src="forming.js"></script><script src="metric.js"></script><script src="outside.js"></script><script src="balax.js"></script><script src="fixes.js"></script><script src="calc.js"></script>
 <script>{
 const { f, parse, dms, JOBS } = TR, $ = i => document.getElementById(i), KEY = 'shop-trig-1';
 const SH = {
@@ -67,16 +70,17 @@ let fresh = true;
 const isA = k => /^[ABC]$/.test(k), cur = () => S[S.mode];
 // Some jobs work in more than one direction: the first is the job itself, the rest are in alt
 if (!S.job.m) S.job.m = {}; S.fix = { i: null, q: '' };
+if (!S.calc) S.calc = { keys: [], deg: true, inv: false, done: false, mem: null, tape: [] };
 const JM = () => { const J = JOBS[S.job.on]; return { ...J, ...((J.alt || [])[(S.job.m[S.job.on] || 0) - 1] || {}) }; };
 const jIn = () => { const j = S.job, F = JM().fields, b = j.in[j.on] = j.in[j.on] || {}; F.forEach(x => { if (b[x[0]] === undefined) b[x[0]] = x[2]; }); if (!F.some(x => x[0] === j.f[j.on])) j.f[j.on] = F[0][0]; return b; };
 function known() { const c = cur(), o = {}; c.ord.forEach(k => { const v = parse(c.in[k], isA(k)); if (v !== null) o[k] = v; }); return o; }
 const deg = (k, v) => isA(k) ? f(v) + '°' : f(v);
 function draw() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { }
-  const home = S.mode === 'home', fix = S.mode === 'fix', tri = S.mode === 'right' || S.mode === 'any', menu = S.mode === 'job' && !S.job.open; keepBack(!home);
-  document.body.className = home || menu ? 'home' : fix ? 'fix' : ''; ['right', 'any'].forEach(m => $('m-' + m).setAttribute('aria-pressed', S.mode === m)); $('tri').hidden = !tri; $('bar').hidden = home; $('keys').hidden = home || menu || fix; $('why').hidden = home || menu; $('say').hidden = home || menu || fix;
-  $('back').textContent = S.mode === 'job' && !menu ? '‹ All jobs' : fix && S.fix.i !== null ? '‹ All problems' : '‹ Home'; $('job').textContent = tri ? 'Trig calculator' : S.mode === 'card' ? 'Drills and taps' : fix ? 'Troubleshooting' : 'Shop jobs'; $('fig').innerHTML = ''; $('tips').hidden = S.mode === 'card' || fix; $('ctips').hidden = S.mode !== 'card';
-  if (home) return drawHome(); if (fix) return drawFix();
+  const home = S.mode === 'home', fix = S.mode === 'fix', calc = S.mode === 'calc', tri = S.mode === 'right' || S.mode === 'any', menu = S.mode === 'job' && !S.job.open; keepBack(!home);
+  document.body.className = home || menu ? 'home' : fix ? 'fix' : ''; ['right', 'any'].forEach(m => $('m-' + m).setAttribute('aria-pressed', S.mode === m)); $('tri').hidden = !tri; $('bar').hidden = home; $('keys').hidden = home || menu || fix; $('why').hidden = home || menu; $('say').hidden = home || menu || fix || calc; $('kp').hidden = calc; $('ck').hidden = !calc;
+  $('back').textContent = S.mode === 'job' && !menu ? '‹ All jobs' : fix && S.fix.i !== null ? '‹ All problems' : '‹ Home'; $('job').textContent = tri ? 'Trig calculator' : S.mode === 'card' ? 'Drills and taps' : fix ? 'Troubleshooting' : calc ? 'Calculator' : 'Shop jobs'; $('fig').innerHTML = ''; $('tips').hidden = S.mode === 'card' || fix || calc; $('ctips').hidden = S.mode !== 'card';
+  if (home) return drawHome(); if (fix) return drawFix(); if (calc) return drawCalc();
   if (S.mode === 'card') return drawCard();
   if (S.mode === 'job') return drawJob();
   const m = S.mode, s = SH[m], c = cur(), k = known(), r = m === 'right' ? TR.right(k) : TR.any(k, S.alt); $('ask').textContent = s.ask;
@@ -104,9 +108,37 @@ function ratio(v) {
 function scale(v) { const A = v.A * Math.PI / 180, C = [v.b * Math.cos(A), v.b * Math.sin(A)], x0 = Math.min(0, C[0]), x1 = Math.max(v.c, C[0]), k = Math.min(250 / (x1 - x0), 200 / C[1]), X = x => 50 + (x - x0) * k + (250 - (x1 - x0) * k) / 2, H = C[1] * k + 34, Y = y => H - y * k; return `<svg viewBox="0 0 360 ${H + 26}" role="img" aria-label="Your triangle drawn to scale"><path d="M${X(0)} ${Y(0)}H${X(v.c)}L${X(C[0])} ${Y(C[1])}Z" fill="#c9d0ff" stroke="#2434a8" stroke-width="2"/>${T(X(0), Y(0) + 19, 'A')}${T(X(v.c), Y(0) + 19, 'B')}${T(X(C[0]), Y(C[1]) - 8, 'C')}</svg><p style="text-align:center;margin:0">Drawn to scale. Does it look like the print?</p>`; }
 function drawHome() {
   $('ask').textContent = ''; $('steps').innerHTML = '';
-  $('pic').innerHTML = `<div id="home"><img src="icon-192.png" alt=""><h2>CNC Shop Toolbox</h2>` + [['tri', 'Trig calculator', 'Triangles with or without a square corner'], ['job', 'Shop jobs', 'Countersink comp, RPM, feeds, bolt circles and more'], ['card', 'Drills and taps', 'Tap drills, pin sizes and drill sizes'], ['fix', 'Troubleshooting', 'What you see, and what to check first']].map(([k, n, d]) => `<button id="m-${k}">${n}<small>${d}</small></button>`).join('') + '</div>';
-  $('m-tri').onclick = () => go(S.tri || 'right'); $('m-card').onclick = () => go('card'); $('m-job').onclick = () => { S.job.open = false; go('job'); }; $('m-fix').onclick = () => { S.fix = { i: null, q: '' }; go('fix'); };
+  $('pic').innerHTML = `<div id="home"><img src="icon-192.png" alt=""><h2>CNC Shop Toolbox</h2>` + [['tri', 'Trig calculator', 'Triangles with or without a square corner'], ['job', 'Shop jobs', 'Countersink comp, RPM, feeds, bolt circles and more'], ['card', 'Drills and taps', 'Tap drills, pin sizes and drill sizes'], ['fix', 'Troubleshooting', 'What you see, and what to check first'], ['calc', 'Calculator', 'Scientific, and it shows every step']].map(([k, n, d]) => `<button id="m-${k}">${n}<small>${d}</small></button>`).join('') + '</div>';
+  $('m-tri').onclick = () => go(S.tri || 'right'); $('m-card').onclick = () => go('card'); $('m-job').onclick = () => { S.job.open = false; go('job'); }; $('m-fix').onclick = () => { S.fix = { i: null, q: '' }; go('fix'); }; $('m-calc').onclick = () => go('calc');
 }
+// The scientific calculator. Each key is [what it adds or does, label, style].
+function drawCalc() {
+  const c = S.calc, inv = c.inv ? '⁻¹' : '', r = CALC.run(c.keys, c.deg), txt = esc(CALC.text(c.keys));
+  const KEYS = [['deg', c.deg ? 'Deg' : 'Rad', 's'], ['inv', 'Inverse', 's', c.inv], ['mm', 'to mm', 's'], ['in', 'to inch', 's'], ['clear', 'Clear', 's'],
+    ['sin' + inv, 'sin' + inv, 'o'], ['cos' + inv, 'cos' + inv, 'o'], ['tan' + inv, 'tan' + inv, 'o'], ['√', '√', 'o'], ['²', 'x²', 'o'], ['(', '(', 'o'], [')', ')', 'o'], ['π', 'π', 'o'], ['^', 'xʸ', 'o'], ['back', 'Back', 's'],
+    ['7', '7'], ['8', '8'], ['9', '9'], ['÷', '÷', 'o'], ['save', 'Save', 's'], ['4', '4'], ['5', '5'], ['6', '6'], ['×', '×', 'o'], ['recall', 'Recall', 's'], ['1', '1'], ['2', '2'], ['3', '3'], ['−', '−', 'o'], ['ans', 'Last', 's'], ['0', '0'], ['.', '.'], ['+', '+', 'o'], ['=', '=', 'eq']];
+  $('ask').textContent = '';
+  $('pic').innerHTML = `<div id="cx"><div>${txt || '&nbsp;'}${c.done ? ' =' : ''}</div>${r.err ? `<p>${esc(r.err)}</p>` : `<b${c.done ? '' : ' class="try"'}>${r.need ? '&nbsp;' : CALC.show(r.v)}</b>`}<small>${c.note || (c.deg ? 'Angles in degrees' : 'Angles in radians. Prints use degrees.')}${c.mem === null ? '' : `${c.note && /\.$/.test(c.note) ? ' ' : '. '}Saved: ${CALC.show(c.mem)}`}</small></div>`;
+  $('ck').innerHTML = KEYS.map(([k, l, s, on]) => `<button data-k="${k}"${s ? ` class="${s}"` : ''}${on === undefined ? '' : ` aria-pressed="${on}"`}>${l}</button>`).join('');
+  $('steps').innerHTML = (c.done && !r.err && !r.need && r.steps.length ? `<h2>How it got there</h2><div class="st"><ol>${r.steps.slice(0, 30).map(x => `<li>${esc(x)}</li>`).join('')}</ol><p>${r.steps.length > 1 ? 'It does what is in parentheses first, then powers, sin, cos, tan and roots, then multiplying and dividing, then adding and subtracting.' : 'One step, so the order does not matter here.'}</p></div>` : '') + (c.tape.length ? `<h2>Earlier answers</h2>${c.tape.map((x, i) => `<button class="tp" data-i="${i}"><span>${esc(x[0])}</span><b>${CALC.show(x[1])}</b></button>`).join('')}<p class="from">Tap one to use its answer. <button class="b" id="wipe">Erase the list</button></p>` : '<p class="from">sin, cos, tan and √ use the one number right after them. For more than that, use parentheses, like √(3² + 4²).</p>');
+  $('steps').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { useVal(c.tape[+b.dataset.i][1]); draw(); scrollTo(0, 0); }); if ($('wipe')) $('wipe').onclick = () => { c.tape = []; draw(); };
+}
+// Puts a finished number into the sum. After a finished sum or another number it starts a new one.
+function useVal(v) { const c = S.calc, e = c.keys[c.keys.length - 1]; c.note = ''; if (c.done || (c.keys.length && !CALC.OPS.includes(e) && !CALC.FN.includes(e) && e !== '(')) c.keys = []; c.keys.push({ v }); c.done = false; }
+function calcKey(k) {
+  const c = S.calc, r = CALC.run(c.keys, c.deg), ok = !r.err && !r.need; c.note = '';
+  const finish = () => { const t = CALC.text(c.keys); if (r.steps.length) c.tape = [[t, r.v], ...c.tape].slice(0, 12); };
+  if (k === 'deg') c.deg = !c.deg; else if (k === 'inv') c.inv = !c.inv; else if (k === 'clear') { c.keys = []; c.done = false; }
+  else if (k === 'back') { if (c.done) c.done = false; else c.keys = CALC.back(c.keys); }
+  else if (k === '=') { if (ok && !c.done) { finish(); c.done = true; } else if (r.need && c.keys.length) c.note = 'That sum is not finished yet.'; }
+  else if (k === 'mm' || k === 'in') { if (ok) { if (!c.done) finish(); c.keys = [{ v: r.v }, k === 'mm' ? '×' : '÷', '25.4']; const q = CALC.run(c.keys, c.deg); c.tape = [[CALC.text(c.keys), q.v], ...c.tape].slice(0, 12); c.done = true; c.note = k === 'mm' ? 'Inches to millimeters' : 'Millimeters to inches'; } else c.note = 'Type a size first.'; }
+  else if (k === 'save') { if (ok) { c.mem = r.v; } else c.note = 'Nothing to save yet.'; }
+  else if (k === 'recall') { if (c.mem === null) c.note = 'Nothing saved yet.'; else useVal(c.mem); }
+  else if (k === 'ans') { if (c.tape.length) useVal(c.tape[0][1]); else c.note = 'No earlier answer yet.'; }
+  else { if (c.done) { c.keys = (CALC.OPS.includes(k) || k === '²') && ok ? [{ v: r.v }] : []; c.done = false; } if (c.keys.length < 60) c.keys = CALC.press(c.keys, k); if (/⁻¹$/.test(k)) c.inv = false; }
+  draw();
+}
+$('ck').onclick = e => { const b = e.target.closest('button'); if (b) calcKey(b.dataset.k); };
 const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 // Troubleshooting: the list of problems, then the checks for one of them
 function drawFix() {
@@ -268,7 +300,7 @@ function press(k) {
     if (k === 'Next') { const l = Object.keys(CARD); c.on = l[(l.indexOf(on) + 1) % l.length]; fresh = true; return draw(); }
     if (k === 'Clear all') s = ''; else if (k === 'Back') s = fresh ? '' : s.slice(0, -1); else s = (fresh ? '' : s) + k;
     if (s.length > 12) return; fresh = false; c.in[on] = s; return draw(); }
-  if (S.mode === 'home' || S.mode === 'fix' || (S.mode === 'job' && !S.job.open)) return;
+  if (S.mode === 'home' || S.mode === 'fix' || S.mode === 'calc' || (S.mode === 'job' && !S.job.open)) return;
   const job = S.mode === 'job', c = cur(), box = job ? jIn() : c.in, id = job ? S.job.f[S.job.on] : c.on;
   if (k === 'Next') { const l = job ? JM().fields.map(x => x[0]) : Object.keys(SH[S.mode].ch), n = l[(l.indexOf(id) + 1) % l.length]; if (job) S.job.f[S.job.on] = n; else c.on = n; fresh = true; return draw(); }
   if (k === 'Clear all') { if (job) Object.keys(box).forEach(q => box[q] = ''); else { c.in = {}; c.ord = []; S.alt = false; } fresh = true; return draw(); }
@@ -276,7 +308,9 @@ function press(k) {
   if (!job) { c.ord = c.ord.filter(q => q !== id); if (s) { c.ord.push(id); while (c.ord.length > SH[S.mode].need) delete c.in[c.ord.shift()]; } else delete box[id]; }
   draw();
 }
-addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || e.target.id === 'find' || S.mode === 'home' || S.mode === 'fix') return; const k = /^[\d.\/\-]$/.test(e.key) ? e.key : S.mode === 'card' && S.card.on === 'drill' && /^[a-z]$/i.test(e.key) ? e.key.toUpperCase() : { Backspace: 'Back', Enter: 'Next' }[e.key]; if (!k || (e.key === 'Enter' && e.target.closest('button'))) return; e.preventDefault(); press(k); });
+addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || e.target.id === 'find' || S.mode === 'home' || S.mode === 'fix') return;
+  if (S.mode === 'calc') { const q = /^[\d.()+^]$/.test(e.key) ? e.key : { '-': '−', '*': '×', '/': '÷', '=': '=', Enter: '=', Backspace: 'back', Escape: 'clear' }[e.key]; if (q) { e.preventDefault(); calcKey(q); } return; }
+  const k = /^[\d.\/\-]$/.test(e.key) ? e.key : S.mode === 'card' && S.card.on === 'drill' && /^[a-z]$/i.test(e.key) ? e.key.toUpperCase() : { Backspace: 'Back', Enter: 'Next' }[e.key]; if (!k || (e.key === 'Enter' && e.target.closest('button'))) return; e.preventDefault(); press(k); });
 // Lets the phone's own back button go up one step instead of closing the app
 var held = false; function keepBack(on) { try { if (on && !held) { history.pushState({}, ''); held = true; } else if (!on && held) { held = false; history.back(); } } catch { } }
 const go = m => { S.mode = m; fresh = true; draw(); scrollTo(0, 0); };

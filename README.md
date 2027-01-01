@@ -20,6 +20,7 @@ Designed by Ricardo Pimentel, a working machinist. **Vibe coded** with Claude.
 - Switches metric threads between millimeters and inches
 - Gives outside metric thread sizes for lathe work, classes 6g and 4g6g
 - Works out percent of thread for cutting and forming taps
+- Scientific calculator that shows every step, with inch and millimeter keys
 - Troubleshooting for common milling, drilling, tapping and boring problems
 - Finds the closest number, letter or fraction drill to a size
 - Shows the steps, so you can see why the answer is right
@@ -44,6 +45,7 @@ Open the app's web link in the phone's browser, open the browser menu and pick *
 | `outside.js` | Outside metric thread sizes, from Table 13 |
 | `balax.js` | Drills for cutting and forming taps, from the Balax charts |
 | `fixes.js` | The Troubleshooting list: problems and what to check |
+| `calc.js` | The scientific calculator |
 | `drills.js` | Drill and tap sizes, copied from my Starrett card |
 | `sw.js` | Saves a copy on the phone so it works with no signal |
 | `manifest.webmanifest` | The app's name and icon for the Home Screen |
