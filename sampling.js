@@ -25,7 +25,7 @@ const shop = k => {
   const r = SHOP.findIndex(x => k.n <= x[0]), [, L, n, ac, re] = SHOP[r], p = plan(LET.indexOf(L), '2.5'), pn = N[p.k], same = pn === n && p.ac === ac;
   return { out: [['Check', `${big(n)} parts`], ['Lot passes with', ac ? `${ac} bad or fewer` : '0 bad'], [`At ${re} bad or more`, 'check that feature on the whole lot']],
     lines: [`Lots of ${lotOf(r)} are code letter ${L}`, `Letter ${L} means check ${big(n)}`, `At AQL 2.5: accept on ${ac}, reject on ${re}`, ...(same ? [] : [`The full 105E table is different here. It has an arrow that sends you to letter ${LET[p.k]}: check ${pn >= k.n ? `all ${big(k.n)}` : big(pn)}, accept on ${p.ac}`])],
-    why: 'This is the shop chart: MIL-STD-105E, single sampling, level II, AQL 2.5, normal inspection. Take the parts at random from the whole lot, not all from one end of the run. When you reach the reject number, the sample has told you the lot has a problem, so you stop sampling and check every part in it for that feature. That is how you sort the good ones from the bad ones. If you find fewer than that, the lot passes, but the bad parts you found still get pulled.',
+    why: 'This is one shop\'s chart, based on MIL-STD-105E: single sampling, level II, AQL 2.5, normal inspection. Take the parts at random from the whole lot, not all from one end of the run. When you reach the reject number, the sample has told you the lot has a problem, so you stop sampling and check every part in it for that feature. That is how you sort the good ones from the bad ones. If you find fewer than that, the lot passes, but the bad parts you found still get pulled.',
     more: `<h2>The whole chart</h2><table><tr><th>Lot</th><th>Check</th><th>Accept</th><th>Reject</th></tr>${SHOP.map((x, i) => `<tr${i === r ? ' class="row on"' : ''}><td>${lotOf(i)}</td><td>${big(x[2])}</td><td>${x[3]}</td><td>${x[4]}</td></tr>`).join('')}</table>` };
 };
 const big = n => n.toLocaleString('en-US');
@@ -38,6 +38,6 @@ const run = lv => k => {
 };
 const NOTE = 'The AQL comes from your quality manual, print or customer. Use your shop\'s own sampling plan to accept or reject parts.';
 const mk = (lv, mode) => ({ mode, about: 'How many parts to check from a lot, and how many bad ones it can have. Pick the AQL below.', fields: [['n', 'Parts in the lot', '100']], run: run(lv), picks: ['a', AQL, AQL, '2.5', 1] });
-JOBS.samp = { name: 'Sampling', tag: 'How many parts to check', ref: NOTE, mode: 'Shop chart', about: 'How many parts to check from a lot, at level II and AQL 2.5.', fields: [['n', 'Parts in the lot', '100']], run: shop, alt: [mk(1, 'Level II'), mk(0, 'Level I'), mk(2, 'Level III')] };
+JOBS.samp = { name: 'Sampling', tag: 'How many parts to check', ref: NOTE, mode: 'AQL 2.5', about: 'How many parts to check from a lot, at level II and AQL 2.5. Your shop may use a different plan. For another AQL, pick a level.', fields: [['n', 'Parts in the lot', '100']], run: shop, alt: [mk(1, 'Level II'), mk(0, 'Level I'), mk(2, 'Level III')] };
 const M = { SHOP, shop, plan, LET, N, LOT, AQL }; root.SA = M; if (typeof module !== 'undefined') module.exports = M;
 })(typeof window !== 'undefined' ? window : globalThis);

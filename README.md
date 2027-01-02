@@ -59,7 +59,7 @@ Open the app's web link in the phone's browser, open the browser menu and pick *
 | `holders.js` | Lathe toolholder codes. Finished but hidden: change `SHOW` to `true` to turn it on |
 | `symbols.js` | Print symbols and what they mean |
 | `charts.js` | Drill speeds, keyways, cap screws, surface finish and hardness |
-| `sampling.js` | Sampling plans: the shop chart, and a general version based on MIL-STD-105E. For reference only |
+| `sampling.js` | Sampling plans: a level II, AQL 2.5 chart, and a general version based on MIL-STD-105E. For reference only |
 | `calc.js` | The scientific calculator |
 | `drills.js` | Drill and tap sizes, copied from my Starrett card |
 | `sw.js` | Saves a copy on the phone so it works with no signal |
