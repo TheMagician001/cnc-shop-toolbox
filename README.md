@@ -21,6 +21,7 @@ Designed by Ricardo Pimentel, a working machinist. **Vibe coded** with Claude.
 - Switches metric threads between millimeters and inches
 - Gives outside metric thread sizes for lathe work, classes 6g and 4g6g
 - Works out percent of thread for cutting and forming taps
+- Pilot drill size, and a check of the drill you already have
 - Safe first numbers for a carbide end mill, by metal (for reference only)
 - Corrects the feed for chip thinning when the stepover is light
 - Feed for an inch or metric tap
