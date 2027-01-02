@@ -278,10 +278,10 @@ function drawRef() {
 if (!S.conv) S.conv = [];
 function keepConv() {
   if (S.mode !== 'job' || !S.job.open || S.job.on !== 'conv') return; const J = JM(), id = J.fields[0][0], s = jIn()[id], n = parse(s || ''); if (n === null || (S.conv[0] && S.conv[0].s === s && S.conv[0].id === id)) return;
-  S.conv = [{ id, s, r: J.run({ [id]: n }).say, at: Date.now() }, ...S.conv].slice(0, 200);
+  S.conv = [{ id, s, at: Date.now() }, ...S.conv].slice(0, 200);
 }
 function convHist() {
-  let last = ''; return `<h2>History</h2>` + (S.conv.length ? S.conv.map((x, i) => { const n = dayName(x.at), h = n === last ? '' : `<p style="margin:12px 0 0;color:var(--soft)">${n}</p>`; last = n; return h + `<button class="pb" data-c="${i}"><span>${x.s} ${x.id === 'i' ? 'in.' : 'mm'}</span><b>${x.r}</b></button>`; }).join('') + '<p style="color:var(--soft)">Tap one to bring it back.</p><button class="b" id="wipe">Erase all history</button>' : '<p style="color:var(--soft)">Press Next, or start a new number, and the last one is saved here.</p>');
+  let last = ''; return `<h2>History</h2>` + (S.conv.length ? S.conv.map((x, i) => { const n = dayName(x.at), h = n === last ? '' : `<p style="margin:12px 0 0;color:var(--soft)">${n}</p>`; last = n; return h + `<button class="pb" data-c="${i}"><span>${x.s} ${x.id === 'i' ? 'in.' : 'mm'}</span><b>${(x.id === 'i' ? JOBS.conv : JOBS.conv.alt[0]).run({ [x.id]: parse(x.s) }).say}</b></button>`; }).join('') + '<p style="color:var(--soft)">Tap one to bring it back.</p><button class="b" id="wipe">Erase all history</button>' : '<p style="color:var(--soft)">Press Next, or start a new number, and the last one is saved here.</p>');
 }
 function convTaps() {
   $('steps').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const x = S.conv[+b.dataset.c]; keepConv(); S.job.m.conv = x.id === 'i' ? 0 : 1; jIn()[x.id] = x.s; fresh = true; draw(); scrollTo(0, 0); });
