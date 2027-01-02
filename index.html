@@ -60,7 +60,7 @@ table{width:100%;border-collapse:collapse;font-size:17px;font-variant-numeric:ta
 <script>{
 const { f, parse, dms, JOBS } = TR, $ = i => document.getElementById(i), KEY = 'shop-trig-1';
 // Shop jobs, grouped the way they show on the screen. A name after ref: opens a screen from Codes and charts, and Back returns here.
-const ORDER = [['Holes', ['csk', 'tip', 'bolt', 'hole', 'pos', 'ref:cap']], ['Speeds and feeds', ['rpm', 'feed', 'thin', 'drs', 'tapf']], ['Shapes and slots', ['hex', 'key']]];
+const ORDER = [['Holes', ['csk', 'tip', 'bolt', 'hole', 'pos', 'ref:cap']], ['Speeds and feeds', ['rpm', 'feed', 'safe', 'thin', 'drs', 'tapf']], ['Shapes and slots', ['hex', 'key']]];
 const SH = {
  right: { need: 2, ask: 'Tap a part you know and type it. Any two will do, as long as one is a length.', ch: { c: ['Long side', 118, 108], b: ['Bottom', 184, 252], a: ['Upright', 311, 136], A: ['Angle', 48, 252], B: ['Angle', 300, 24] }, tri: 'M72 222H290V54Z', ex: 'M268 222v-22h22' },
  any: { need: 3, ask: 'Tap a part you know and type it. You need three, and one has to be a length.', ch: { b: ['Side b', 90, 126], a: ['Side a', 303, 126], c: ['Side c', 180, 252], A: ['Corner A', 48, 252], B: ['Corner B', 312, 252], C: ['Corner C', 215, 24] }, tri: 'M62 222H300L215 54Z', ex: '' } };
