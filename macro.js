@@ -47,7 +47,10 @@ function* flow() {
     if (ang) { u.A = yield N(q('A'), 'ANGLE UP FROM FLAT?', 'In degrees, from 5 to 85.', v => v >= 5 && v <= 85 ? '' : 'Type an angle from 5 to 85.'); u.q = yield P(q('q'), 'WHICH WAY DOES IT SLOPE DOWN?', [['xp', 'X+'], ['xm', 'X−'], ['yp', 'Y+'], ['ym', 'Y−']]); }
     // the tool
     u.T = yield N(q('T'), 'TOOL NUMBER?', g.mach === 'maz' ? 'It gets noted at the top. The tool change is written if you add more units.' : 'H is set to the same number.', whole(1, 99));
-    if (!tap) u.d = yield N(q('d'), k === 'drill' ? 'DRILL DIAMETER?' : k === 'ball' ? 'BALL MILL DIAMETER?' : k === 'face' || k === 'button' ? 'CUTTER DIAMETER?' : 'END MILL DIAMETER?', k === 'circ' ? `It has to fit in the ${show(u.bd)} hole.` : 'In inches. Fractions work.', v => !(v > 0 && v <= 12) ? 'Type the diameter.' : k === 'circ' && (u.bd - v) / 2 - .01 < .1 * v ? 'Too big for this hole. Use a smaller end mill.' : k === 'circ' && u.how === 'tor' && u.bd - 2 * v > u.pre + 1e-9 ? `That would leave a post in the middle. Use ${show(Math.ceil((u.bd - u.pre) / 2 * 1e3 - 1e-6) / 1e3)} or bigger, or pick STEP OUT.` : '');
+    if (!tap) u.d = yield N(q('d'), k === 'drill' ? 'DRILL DIAMETER?' : k === 'ball' ? 'BALL MILL DIAMETER?' : k === 'face' || k === 'button' ? 'CUTTER DIAMETER?' : 'END MILL DIAMETER?', k === 'circ' ? `It has to fit in the ${show(u.bd)} hole.` : 'In inches. Fractions work.', v => !(v > 0 && v <= 12) ? 'Type the diameter.' : k === 'circ' && (u.bd - v) / 2 - .01 < .1 * v ? 'Too big for this hole. Use a smaller end mill.' : '');
+    // A tornado with a small end mill leaves metal standing in the middle. That can be fine, so it only warns.
+    u.post = k === 'circ' && u.how === 'tor' ? Math.max(0, R5(u.bd - 2 * u.d)) : 0; if (u.post <= u.pre + 1e-9) u.post = 0;
+    if (u.post) yield P(q('post'), `THIS LEAVES A ${show(u.post)} INCH POST`, [['ok', 'GO AHEAD', 'I know it is there']], `Any solid metal in the middle ${show(u.post)} inches stays standing. Press Back to use a bigger end mill, ${show(Math.ceil((u.bd - u.pre) / 2 * 1e3 - 1e-6) / 1e3)} or more, or to pick STEP OUT.`);
     if (k === 'button') u.ins = yield N(q('ins'), 'INSERT DIAMETER?', 'The round insert, not the whole cutter.', v => v > 0 && v < u.d ? '' : 'It has to be smaller than the cutter.');
     u.sfm = yield N(q('sfm'), 'C-SP? (SFM)', k === 'drill' ? 'Drill speed in Shop jobs has starting numbers.' : tap ? 'Surface speed of the tap.' : 'Safe start in Shop jobs has starting numbers.', v => !(v > 0 && v <= 5000) ? 'Type the surface speed.' : '');
     if (!tap) u.fr = yield N(q('fr'), 'FR? (INCH PER REV)', k === 'drill' ? 'Like .004.' : 'Chip per tooth × number of teeth.', v => v > 0 && v <= .25 ? '' : 'Type the feed per rev. It should be a small number, like .008.');
@@ -125,7 +128,7 @@ function write(g) {
       u.holes.forEach(([hx, hy], h) => {
         if (h) say(`X${c(hx)} Y${c(hy)}`);
         const at = e => hx ? `X[${c(hx)}+${e}]` : `X${e}`;
-        if (tor) { const t = Math.ceil(u.dep / u.turn - 1e-9); say(`Z${c(top)}`, `G1 X${c(hx + rf)} F${c(slow(rf), 1)}`, '#100=0', `WHILE[#100LT${t}]DO1`, '#100=#100+1', `G3 I-${c(rf)} ${zz(u.z, `#100*${c(u.dep)}/${t}`)}`, 'END1', `G3 I-${c(rf)}`, `G1 X${c(hx)}`); }
+        if (tor) { const t = Math.ceil(u.dep / u.turn - 1e-9); say(`Z${c(top)}`, `G1 X${c(hx + rf)} F${c(slow(rf), 1)}`, '#100=0', `WHILE[#100LT${t}]DO1`, '#100=#100+1', `G3 I-${c(rf)} ${zz(u.z, `#100*${c(u.dep)}/${t}`)}`, 'END1', `G3 I-${c(rf)}`, ...(u.post ? [] : [`G1 X${c(hx)}`])); }
         else {
           const rr = rf - .01; let r1 = Math.min(u.pre / 2 > r ? u.pre / 2 - r + u.ae : .45 * u.d, rr); if (rr - r1 < .005) r1 = rr; r1 = R5(r1);
           const m = r1 >= rr - 1e-4 ? 0 : Math.ceil((rr - r1) / u.ae - 1e-9), s = m ? R5((rr - r1) / m, 5) : 0, L = Math.ceil(u.dep / u.step - 1e-9), t = Math.ceil(u.dep / L / u.turn - 1e-9), D = L > 1 ? 2 : 1;
@@ -136,7 +139,8 @@ function write(g) {
         }
         if (h < u.holes.length - 1) say(`G0 Z${c(zs)}`);
       });
-      tail(); warn.push(`${n}: ${tor ? 'it spirals down at the finished size, then goes around once more at the bottom' : 'it roughs to .010 per side, then finishes in one pass at full depth'}. It ends at Z${c(u.z - u.dep)}, so make sure nothing is under it.`, `${n}: the tool size is figured in, with no G41. Cut one a little small and measure it before you trust the size.`, `${n}: for soft jaws, clamp them on a slug or ring first, with the same pressure you will run.`);
+      tail(); if (u.post) warn.push(`${n}: any solid metal in the middle ${show(u.post)} inches stays standing. On jaws, check that the gap is wide enough, or the part will hit what is left. On a thru hole, it can come loose and grab the tool.`);
+      warn.push(`${n}: ${tor ? 'it spirals down at the finished size, then goes around once more at the bottom' : 'it roughs to .010 per side, then finishes in one pass at full depth'}. It ends at Z${c(u.z - u.dep)}, so make sure nothing is under it.`, `${n}: the tool size is figured in, with no G41. Cut one a little small and measure it before you trust the size.`, `${n}: for soft jaws, clamp them on a slug or ring first, with the same pressure you will run.`);
     } else {
       const s = slope(u), { U, V } = s, at = `${U}[${c(s.start)}${s.dir > 0 ? '+' : '-'}#100*${c(s.wide)}/${s.n - 1}] ${zz(u.z - s.drop, `#100*${c(u.dep)}/${s.n - 1}`)}`;
       note(k === 'button' ? `BUTTON CUTTER ${size}` : k === 'ball' ? `BALL MILL ${size}` : `END MILL ${size}`); if (k === 'button') notes.push(`(INSERT ${c(u.ins)} DIA ${c(u.ins / 2)} RAD)`); notes.push(sp, `(${c(u.A)} DEG ${c(u.dep)} DEEP)`);
