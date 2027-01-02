@@ -77,6 +77,8 @@ const wrong = (q, v, parse) => { if (q.opts) { const o = q.opts.find(x => x[0] =
 function play(ans, parse) { const it = flow(), past = []; let r = it.next(); for (const a of ans) { if (r.done || r.value.id !== a[0] || wrong(r.value, a[1], parse)) break; past.push([r.value, a[1]]); r = it.next(value(r.value, a[1], parse)); } return { past, q: r.done ? null : r.value, prog: r.done ? r.value : null }; }
 
 // ---------- the math ----------
+// Feeds are written to one decimal, or two when they are under 10, so a slow feed is not rounded far off
+const feed = (x, down) => { const q = x < 10 ? 100 : 10; return Math.max(.01, (down ? Math.floor(x * q + 1e-9) : Math.round(x * q)) / q); };
 const rpmOf = (sfm, d) => Math.max(1, Math.round(sfm * 12 / (Math.PI * d)));
 // A slope cut in steps. The round edge of the tool touches partway up its curve, so the tool sits over and a little low.
 function slope(u) {
@@ -93,7 +95,7 @@ function tapRun(rpm, pitch) { let best = null; for (let s = rpm; s >= Math.max(1
 function write(g) {
   const M = MACH[g.mach], fan = g.mach === 'fan', change = fan || g.units.length > 1, out = [], notes = [], warn = [], say = (...l) => l.forEach(x => out.push(x));
   g.units.forEach((u, i) => {
-    const k = u.k, tap = k === 'tap' || k === 'ptap', zc = u.z + .1, zs = Math.max(u.z, 0) + 1, on = u.cool !== 'off' ? ' ' + M.cool[u.cool] : u.air !== 'off' ? ' ' + M.air[u.air] : '', off = g.off ? g.off + ' ' : '', rpm = tap ? 0 : rpmOf(u.sfm, u.d), F = tap ? 0 : R5(u.fr * rpm, 1) || .1, n = `UNIT ${i + 1}`;
+    const k = u.k, tap = k === 'tap' || k === 'ptap', zc = u.z + .1, zs = Math.max(u.z, 0) + 1, on = u.cool !== 'off' ? ' ' + M.cool[u.cool] : u.air !== 'off' ? ' ' + M.air[u.air] : '', off = g.off ? g.off + ' ' : '', rpm = tap ? 0 : rpmOf(u.sfm, u.d), F = tap ? 0 : feed(u.fr * rpm), n = `UNIT ${i + 1}`;
     if (rpm > 12000) warn.push(`${n} needs ${rpm} RPM. Check that your machine can turn that fast.`);
     const zz = (a, b) => `Z[${c(a)}-${b}]`;
     say(`M1 (UNIT ${i + 1} ${KIND[k]})`); if (!i) say('G91 G28 Z0'); if (change) say(`T${u.T} M6`);
@@ -101,7 +103,7 @@ function write(g) {
     const note = t => notes.push(`(T${u.T} ${t})`), size = `${c(u.d)} DIA ${c(u.d / 2)} RAD`, sp = `(${c(u.sfm)} SFM ${c(u.fr)} FR)`;
     if (k === 'drill') {
       const tip = u.pt === 'tip' ? 0 : u.d / 2 / Math.tan(rad(+u.pt / 2)); note(`DRILL ${size}`); notes.push(sp); head(...u.holes[0]);
-      say(`G98 ${u.peck ? 'G83' : 'G81'} Z${c(u.z - u.dep - tip)} R${c(zc)}${u.peck ? ` Q${c(Math.min(u.peck, u.dep + tip))}` : ''} F${c(F, 1)}`, ...u.holes.slice(1).map(h => `X${c(h[0])} Y${c(h[1])}`)); tail(true);
+      say(`G98 ${u.peck ? 'G83' : 'G81'} Z${c(u.z - u.dep - tip)} R${c(zc)}${u.peck ? ` Q${c(Math.min(u.peck, u.dep + tip))}` : ''} F${c(F, 2)}`, ...u.holes.slice(1).map(h => `X${c(h[0])} Y${c(h[1])}`)); tail(true);
       warn.push(`${n}: the drill tip goes to Z${c(u.z - u.dep - tip)}${tip ? `, because the point is ${show(tip)} long` : ''}. Make sure nothing is under it.`);
     } else if (tap) {
       const p = thread(u.th)[1], nom = tapDia(u.th, u.met), pitch = u.met ? p / 25.4 : 1 / p, t = tapRun(rpmOf(u.sfm, nom), pitch);
@@ -112,30 +114,30 @@ function write(g) {
     } else if (k === 'ctr' || k === 'lft' || k === 'rgt') {
       const L = Math.hypot(u.x2 - u.x1, u.y2 - u.y1), a = (u.x2 - u.x1) / L, b = (u.y2 - u.y1) / L, r = u.d / 2, s = k === 'ctr' ? 0 : k === 'lft' ? r : -r, e = r + .1, X1 = u.x1 - b * s - a * e, Y1 = u.y1 + a * s - b * e, X2 = u.x2 - b * s + a * e, Y2 = u.y2 + a * s + b * e, m = Math.ceil(u.dep / u.step - 1e-9);
       note(`END MILL ${size}`); notes.push(sp); head(X1, Y1); say(`Z${c(zc)}`);
-      if (m === 1) say(`G1 Z${c(u.z - u.dep)} F${c(F, 1)}`, `X${c(X2)} Y${c(Y2)}`);
-      else say('#100=0', `WHILE[#100LT${m}]DO1`, '#100=#100+1', `G0 X${c(X1)} Y${c(Y1)}`, `G1 ${zz(u.z, `#100*${c(u.dep)}/${m}`)} F${c(F, 1)}`, `X${c(X2)} Y${c(Y2)}`, `G0 Z${c(zc)}`, 'END1');
+      if (m === 1) say(`G1 Z${c(u.z - u.dep)} F${c(F, 2)}`, `X${c(X2)} Y${c(Y2)}`);
+      else say('#100=0', `WHILE[#100LT${m}]DO1`, '#100=#100+1', `G0 X${c(X1)} Y${c(Y1)}`, `G1 ${zz(u.z, `#100*${c(u.dep)}/${m}`)} F${c(F, 2)}`, `X${c(X2)} Y${c(Y2)}`, `G0 Z${c(zc)}`, 'END1');
       tail(); warn.push(`${n}: the tool comes down off the part and runs ${show(e)} past both ends of the line. Keep clamps out of the way.`); if (k !== 'ctr') warn.push(`${n}: the tool size is already figured in, with no G41 or G42. ${k === 'lft' ? 'Left is a climb cut.' : 'Right is a conventional cut.'}`);
     } else if (k === 'face') {
       const along = u.x2 - u.x1 >= u.y2 - u.y1, [a1, a2, b1, b2] = along ? [u.x1, u.x2, u.y1, u.y2] : [u.y1, u.y2, u.x1, u.x2], w = b2 - b1, need = w + .1 * u.d - u.d, rows = need <= 0 ? 1 : Math.ceil(need / (.7 * u.d) - 1e-9) + 1, gap = rows > 1 ? need / (rows - 1) : 0, e = u.d / 2 + .1, lo = a1 - e, hi = a2 + e, A = along ? 'X' : 'Y', B = along ? 'Y' : 'X', row = j => (b1 + b2) / 2 + (j - (rows - 1) / 2) * gap, m = Math.ceil(u.dep / u.step - 1e-9);
       const at = (p, q) => along ? [p, q] : [q, p]; note(`FACE MILL ${size}`); notes.push(sp); head(...at(lo, row(0))); say(`Z${c(zc)}`);
       const pass = []; for (let j = 0; j < rows; j++) { if (j) pass.push(`${B}${c(row(j))}`); pass.push(`${A}${c(j % 2 ? lo : hi)}`); }
-      if (m === 1) say(`G1 Z${c(u.z - u.dep)} F${c(F, 1)}`, ...pass); else say('#100=0', `WHILE[#100LT${m}]DO1`, '#100=#100+1', `G0 X${c(at(lo, row(0))[0])} Y${c(at(lo, row(0))[1])}`, `G1 ${zz(u.z, `#100*${c(u.dep)}/${m}`)} F${c(F, 1)}`, ...pass, `G0 Z${c(zc)}`, 'END1');
+      if (m === 1) say(`G1 Z${c(u.z - u.dep)} F${c(F, 2)}`, ...pass); else say('#100=0', `WHILE[#100LT${m}]DO1`, '#100=#100+1', `G0 X${c(at(lo, row(0))[0])} Y${c(at(lo, row(0))[1])}`, `G1 ${zz(u.z, `#100*${c(u.dep)}/${m}`)} F${c(F, 2)}`, ...pass, `G0 Z${c(zc)}`, 'END1');
       tail(); warn.push(`${n}: the stock starts at Z${c(u.z)} and the finished face is Z${c(u.z - u.dep)}. The cutter runs ${show(e)} past the part in ${A}, so keep clamps and stops low.`);
     } else if (k === 'circ') {
       // Paths are measured from the middle of the hole to the middle of the tool. F is slowed so the outside of the tool feeds at the speed asked for.
-      const r = u.d / 2, rf = (u.bd - u.d) / 2, top = u.z + .05, slow = p => Math.floor(p / (p + r) * F * 10) / 10 || .1, tor = u.how === 'tor';
+      const r = u.d / 2, rf = (u.bd - u.d) / 2, top = u.z + .05, slow = p => feed(p / (p + r) * F, true), tor = u.how === 'tor';
       note(`END MILL ${size}`); notes.push(sp, `(${tor ? 'TORNADO' : 'STEP OUT'} ${c(u.bd)} DIA ${c(u.dep)} DEEP)`); head(...u.holes[0]);
       u.holes.forEach(([hx, hy], h) => {
         if (h) say(`X${c(hx)} Y${c(hy)}`);
         const at = e => hx ? `X[${c(hx)}+${e}]` : `X${e}`;
-        if (tor) { const t = Math.ceil(u.dep / u.turn - 1e-9); say(`Z${c(top)}`, `G1 X${c(hx + rf)} F${c(slow(rf), 1)}`, '#100=0', `WHILE[#100LT${t}]DO1`, '#100=#100+1', `G3 I-${c(rf)} ${zz(u.z, `#100*${c(u.dep)}/${t}`)}`, 'END1', `G3 I-${c(rf)}`, ...(u.post ? [] : [`G1 X${c(hx)}`])); }
+        if (tor) { const t = Math.ceil(u.dep / u.turn - 1e-9); say(`Z${c(top)}`, `G1 X${c(hx + rf)} F${c(slow(rf), 2)}`, '#100=0', `WHILE[#100LT${t}]DO1`, '#100=#100+1', `G3 I-${c(rf)} ${zz(u.z, `#100*${c(u.dep)}/${t}`)}`, 'END1', `G3 I-${c(rf)}`, ...(u.post ? [] : [`G1 X${c(hx)}`])); }
         else {
           const rr = rf - .01; let r1 = Math.min(u.pre / 2 > r ? u.pre / 2 - r + u.ae : .45 * u.d, rr); if (rr - r1 < .005) r1 = rr; r1 = R5(r1);
           const m = r1 >= rr - 1e-4 ? 0 : Math.ceil((rr - r1) / u.ae - 1e-9), s = m ? R5((rr - r1) / m, 5) : 0, L = Math.ceil(u.dep / u.step - 1e-9), t = Math.ceil(u.dep / L / u.turn - 1e-9), D = L > 1 ? 2 : 1;
           say(`Z${c(top)}`, '#100=0'); if (L > 1) say('#102=0', `WHILE[#102LT${L}]DO1`, '#102=#102+1');
-          say(`G1 X${c(hx + r1)} F${c(slow(r1), 1)}`, `WHILE[#100LT${L > 1 ? `[#102*${t}]` : t}]DO${D}`, '#100=#100+1', `G3 I-${c(r1)} ${zz(u.z, `#100*${c(u.dep)}/${L * t}`)}`, `END${D}`, `G3 I-${c(r1)}`);
-          if (m) say(`#101=${c(r1)}`, `WHILE[#101LT${c(rr - s / 2)}]DO${D}`, `#101=#101+${c(s, 5)}`, `G1 ${at('#101')} F[${c(F, 1)}*#101/[#101+${c(r)}]]`, 'G3 I-#101', `END${D}`);
-          say(`G1 X${c(hx)}`); if (L > 1) say('END1'); say(`G1 X${c(hx + rf)} F${c(slow(rf), 1)}`, `G3 I-${c(rf)}`, `G1 X${c(hx)}`);
+          say(`G1 X${c(hx + r1)} F${c(slow(r1), 2)}`, `WHILE[#100LT${L > 1 ? `[#102*${t}]` : t}]DO${D}`, '#100=#100+1', `G3 I-${c(r1)} ${zz(u.z, `#100*${c(u.dep)}/${L * t}`)}`, `END${D}`, `G3 I-${c(r1)}`);
+          if (m) say(`#101=${c(r1)}`, `WHILE[#101LT${c(rr - s / 2)}]DO${D}`, `#101=#101+${c(s, 5)}`, `G1 ${at('#101')} F[${c(F, 2)}*#101/[#101+${c(r)}]]`, 'G3 I-#101', `END${D}`);
+          say(`G1 X${c(hx)}`); if (L > 1) say('END1'); say(`G1 X${c(hx + rf)} F${c(slow(rf), 2)}`, `G3 I-${c(rf)}`, `G1 X${c(hx)}`);
         }
         if (h < u.holes.length - 1) say(`G0 Z${c(zs)}`);
       });
@@ -144,7 +146,7 @@ function write(g) {
     } else {
       const s = slope(u), { U, V } = s, at = `${U}[${c(s.start)}${s.dir > 0 ? '+' : '-'}#100*${c(s.wide)}/${s.n - 1}] ${zz(u.z - s.drop, `#100*${c(u.dep)}/${s.n - 1}`)}`;
       note(k === 'button' ? `BUTTON CUTTER ${size}` : k === 'ball' ? `BALL MILL ${size}` : `END MILL ${size}`); if (k === 'button') notes.push(`(INSERT ${c(u.ins)} DIA ${c(u.ins / 2)} RAD)`); notes.push(sp, `(${c(u.A)} DEG ${c(u.dep)} DEEP)`);
-      head(...(U === 'X' ? [s.start, s.hi] : [s.hi, s.start])); say(`Z${c(zc)}`, '#100=0', `WHILE[#100LT${s.n}]DO1`, `G1 ${at} F${c(F, 1)}`, `${V}${c(s.lo)}`, '#100=#100+1', at, `${V}${c(s.hi)}`, '#100=#100+1', 'END1'); tail();
+      head(...(U === 'X' ? [s.start, s.hi] : [s.hi, s.start])); say(`Z${c(zc)}`, '#100=0', `WHILE[#100LT${s.n}]DO1`, `G1 ${at} F${c(F, 2)}`, `${V}${c(s.lo)}`, '#100=#100+1', at, `${V}${c(s.hi)}`, '#100=#100+1', 'END1'); tail();
       if (s.side > 0) warn.push(k === 'button' && s.side + s.drop > s.r + 1e-9 ? `${n}: rough the corner off first. If it is still square, the side of the cutter body would hit metal.` : `${n}: rough the corner off first if it is still square. This slope is wider than the tool covers, so the side of the tool would cut too.`);
       warn.push(`${n}: the tip goes down to Z${c(s.deep)}${s.drop > 1e-9 ? `, which is ${show(s.drop)} below the slope` : ''}. Make sure nothing is under it.`, `${n}: it runs ${V}${show(s.hi)} to ${V}${show(s.lo)}, past both ends. Keep clamps out of the way.`);
     }
