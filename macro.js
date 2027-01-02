@@ -1,73 +1,172 @@
-// Code maker: asks for the job, then writes a small macro program to type into the control.
-// First job: a slope cut in steps, feeding back and forth. The loop follows a program Ricardo wrote by hand.
-// Every program must pass the test that runs it line by line and compares the cut with the slope that was asked for.
+// Code maker: asks one question at a time, in the order a Mazatrol control asks, then writes short code to type in by hand.
+// The rules are Ricardo's: M1 starts every unit, Mazak ends with M99, Fanuc ends with M30, Fanuc always writes the tool change and offsets,
+// Mazak writes tool changes only when there is more than one unit, and the tool size is always noted at the top.
+// Before any code is shown, control() below reads it line by line, the way a machine would. If it cannot, the code is not shown.
 (function (root) {
-const TR = root.TR || (typeof require !== 'undefined' ? require('./trig.js') : null), { JOBS } = TR;
-const rad = a => a * Math.PI / 180;
-const n4 = x => { const s = (Math.round(x * 1e4) / 1e4 + 0).toFixed(4).replace(/0+$/, ''); return s === '-0.' ? '0.' : s; };
-const show = x => n4(x).replace(/^(-?)0\.(?=\d)/, '$1.').replace(/\.$/, '').replace(/^$/, '0');
+const rad = a => a * Math.PI / 180, R5 = (x, n = 4) => Math.round(x * 10 ** n) / 10 ** n + 0;
+// A number the way it is typed at a control: .5, 2., -.25, and 0
+const c = (x, n = 4) => { const s = R5(x, n).toFixed(n).replace(/\.?0+$/, ''); return s === '0' || s === '-0' ? '0' : /\./.test(s) ? s.replace(/^(-?)0\./, '$1.') : s + '.'; };
+const show = x => c(x).replace(/\.$/, '');
+// M codes. Ricardo gave M51, M50 and M81. The ones still missing are left out of the menus until he reads them off the machine.
+const MACH = { maz: { name: 'MAZATROL EIA', cool: { flood: 'M8', thru: 'M51' }, air: { thru: 'M50' } }, fan: { name: 'FANUC', cool: { flood: 'M8', thru: 'M81' }, air: {} } };
+const ZERO = { ctr: 'CENTER', lf: 'LEFT FRONT CORNER', lb: 'LEFT BACK CORNER', rf: 'RIGHT FRONT CORNER', rb: 'RIGHT BACK CORNER' };
+const KIND = { drill: 'DRILL', tap: 'TAP', ptap: 'PECK TAP', ctr: 'LINE CTR', lft: 'LINE LFT', rgt: 'LINE RGT', face: 'FACE MILL', bore: 'BORE JAWS', ball: 'ANGLE, BALL MILL', button: 'ANGLE, BUTTON CUTTER', square: 'ANGLE, SQUARE END MILL' };
 const DIRS = { xp: ['X', 'Y', 1], xm: ['X', 'Y', -1], yp: ['Y', 'X', 1], ym: ['Y', 'X', -1] };
-const KIND = { ball: 'BALL MILL', button: 'BUTTON CUTTER', square: 'SQUARE END MILL' };
-// r is the round edge on the tool: half a ball mill, half a button insert, nothing on a square end mill
-function slope(k, kind) {
-  const whole = x => Math.abs(x - Math.round(x)) < 1e-9, R = k.D / 2, r = kind === 'ball' ? R : kind === 'button' ? k.I / 2 : 0;
-  if (!(k.A >= 5 && k.A <= 85)) return { err: 'Enter an angle from 5 to 85 degrees.' };
-  if (!(k.Z > 0 && k.Z <= 10)) return { err: 'Enter how deep the slope goes, as a plus number.' };
-  if (!(k.D > 0 && k.D <= 12)) return { err: 'Enter the cutter diameter.' };
-  if (kind === 'button' && !(k.I > 0 && k.I <= k.D)) return { err: 'The insert size has to be smaller than the cutter.' };
-  if (!(Math.abs(k.b - k.a) > 1e-6)) return { err: 'The two ends of the part cannot be the same.' };
-  if (!(k.s >= .0005 && k.s <= k.Z)) return { err: 'The step down has to be at least .0005, and not more than the slope depth.' };
-  if (!(k.C > 0 && k.C <= 5000)) return { err: 'Enter the surface speed in SFM.' };
-  if (!(k.F > 0)) return { err: 'Enter the feed in inches per minute.' };
-  if (!(k.H >= 1 && whole(k.H))) return { err: 'Enter the tool length offset (H) as a whole number.' };
-  if (!(k.O >= 1 && k.O <= 7999 && whole(k.O))) return { err: 'Enter a program number from 1 to 7999.' };
-  const rpm = Math.round(k.C * 12 / (3.1416 * k.D)), [U, V, dir] = DIRS[k.q], A = rad(k.A), N = 2 * Math.ceil((k.Z / k.s + 1) / 2 - 1e-9), dz = k.Z / (N - 1), du = dz / Math.tan(A), along = dz / Math.sin(A);
-  if (r && along > r) return { err: 'That step is too big for this tool and angle. Use a smaller step down.' };
-  const ridge = r ? r - Math.sqrt(r * r - along * along / 4) : dz * Math.cos(A), shift = R - r + r * Math.sin(A), drop = r * (1 - Math.cos(A)), wide = k.Z / Math.tan(A), side = Math.max(0, (wide - shift - R) * Math.tan(A));
-  const lo = Math.min(k.a, k.b) - R - .1, hi = Math.max(k.a, k.b) + R + .1, mins = N * (hi - lo) / k.F;
-  return { rpm, U, V, dir, R, r, N, dz, du, ridge, shift, drop, wide, side, lo, hi, mins, start: k.T + dir * shift, last: k.T + dir * (shift + wide), deep: -k.Z - drop };
+
+// ---------- the questions ----------
+const P = (id, ask, opts, hint) => ({ id, ask, opts: opts.map(o => Array.isArray(o) ? o : [o, o]), hint }), pos = m => v => v > 0 ? '' : m, whole = (a, b) => v => Number.isInteger(v) && v >= a && v <= b ? '' : `Type a whole number from ${a} to ${b}.`, any = () => '';
+const N = (id, ask, hint, ok = any, text) => ({ id, ask, hint, ok, text });
+const thread = s => { const m = /^(\d+(?:\/\d+)?|\d*\.\d+|\d+-\d+\/\d+)-(\d+(?:\.\d+)?|\.\d+)$/.exec(s); return m ? [m[1], +m[2]] : null; };
+const big = s => { let t = 0; for (const p of s.split('-')) { const m = p.split('/'); t += m[1] ? m[0] / m[1] : +m[0]; } return t; };
+// Diameter in inches. A whole number with 24 threads or more is a number size, like 10-24. With fewer, it is inches, like 1-8.
+const tapDia = (t, met) => { const [s, p] = thread(t); return met ? +s / 25.4 : /^\d+$/.test(s) && +s <= 12 && p >= 24 ? .06 + .013 * +s : big(s); };
+function* flow() {
+  const g = { units: [] };
+  g.mach = yield P('mach', 'WHICH CONTROL?', [['maz', 'MAZATROL EIA', 'Ends with M99'], ['fan', 'FANUC', 'Ends with M30']]);
+  g.o = yield N('o', 'PROGRAM NUMBER?', 'Pick one that is not used on the machine.', whole(1, 7999));
+  if (g.mach === 'fan') g.off = yield P('off', 'WORK OFFSET?', ['G54', 'G55', 'G56', 'G57', 'G58', 'G59'], 'The one you touched the part off with.');
+  g.zero = yield P('zero', 'WHERE IS X0 Y0?', Object.entries(ZERO), 'This only goes in the notes at the top.');
+  for (let i = 0; ; i++) {
+    const u = { T: 0 }, q = n => i + '.' + n, M = MACH[g.mach];
+    const fam = yield P(q('fam'), `UNIT ${i + 1}?`, [['pt', 'POINT', 'Drill, tap'], ['ln', 'LINE', 'Center, left, right'], ['fc', 'FACE', 'Face mill, bore jaws'], ['an', 'ANGLE', 'Angled face in steps']]);
+    const tp = (k, n) => g.mach === 'fan' ? [k, n] : [k, n, 'Waiting on your Mazak tapping code', true];
+    u.k = fam === 'pt' ? yield P(q('k'), 'WHICH POINT UNIT?', [['drill', 'DRILLING'], tp('tap', 'TAPPING'), tp('ptap', 'PECK TAPPING')]) : fam === 'ln' ? yield P(q('k'), 'WHICH LINE UNIT?', [['lft', 'LINE LFT', 'Tool on the left'], ['ctr', 'LINE CTR', 'Tool on the line'], ['rgt', 'LINE RGT', 'Tool on the right']], 'Left and right are as you look along the cut.') : fam === 'fc' ? yield P(q('k'), 'WHICH FACE UNIT?', [['face', 'FACE MIL'], ['bore', 'BORE JAWS']]) : yield P(q('k'), 'WHICH TOOL?', [['ball', 'BALL MILL'], ['button', 'BUTTON CUTTER'], ['square', 'SQUARE END MILL']]);
+    const k = u.k, tap = k === 'tap' || k === 'ptap', ang = fam === 'an';
+    u.z = yield N(q('z'), ang ? 'Z AT TOP OF SLOPE?' : 'Z AT TOP?', fam === 'fc' && k === 'face' ? 'The stock before you face it. Z0 is the finished top if you typed it that way.' : 'The surface this cut starts from. Type 0 if it is at Z0.');
+    u.dep = yield N(q('dep'), { drill: 'HOLE DEPTH?', tap: 'TAP DEPTH?', ptap: 'TAP DEPTH?', face: 'HOW MUCH TO TAKE OFF?', bore: 'BORE DEPTH?' }[k] || (ang ? 'SLOPE DEPTH?' : 'CUT DEPTH?'), 'From the top surface down, as a plus number.', pos('Type a depth bigger than 0.'));
+    if (k === 'drill') { u.pt = yield P(q('pt'), 'DRILL POINT?', [['118', '118°'], ['135', '135°'], ['140', '140°'], ['tip', 'DEPTH IS TO THE TIP']], 'Your depth is to the full diameter, and the tip gets added.'); u.peck = yield N(q('peck'), 'PECK DEPTH?', 'Type 0 for no peck.', v => v >= 0 ? '' : 'Type 0 or more.'); }
+    if (tap) { u.met = (yield P(q('met'), 'TAP TYPE?', [['in', 'INCH'], ['mm', 'METRIC']])) === 'mm'; u.th = yield N(q('th'), 'NOMINAL SIZE OF TAP?', u.met ? 'Like 6-1 for M6 x 1.' : 'Like 1/4-20 or 10-24.', v => thread(v) && thread(v)[1] > 0 && tapDia(v, u.met) > 0 && (!u.met || !/\//.test(v)) ? '' : u.met ? 'Type it like 6-1.' : 'Type it like 1/4-20.', true); if (k === 'ptap') u.peck = yield N(q('peck'), 'PECK DEPTH?', 'How far it taps before it backs up.', v => v > 0 && v <= u.dep ? '' : 'More than 0, and not more than the tap depth.'); }
+    if (k === 'bore') { u.bd = yield N(q('bd'), 'BORE DIAMETER?', 'The finished size.', pos('Type the diameter.')); }
+    if (ang) { u.A = yield N(q('A'), 'ANGLE UP FROM FLAT?', 'In degrees, from 5 to 85.', v => v >= 5 && v <= 85 ? '' : 'Type an angle from 5 to 85.'); u.q = yield P(q('q'), 'WHICH WAY DOES IT SLOPE DOWN?', [['xp', 'X+'], ['xm', 'X−'], ['yp', 'Y+'], ['ym', 'Y−']]); }
+    // the tool
+    u.T = yield N(q('T'), 'TOOL NUMBER?', g.mach === 'maz' ? 'It gets noted at the top. The tool change is written if you add more units.' : 'H is set to the same number.', whole(1, 99));
+    if (!tap) u.d = yield N(q('d'), k === 'drill' ? 'DRILL DIAMETER?' : k === 'ball' ? 'BALL MILL DIAMETER?' : k === 'face' || k === 'button' ? 'CUTTER DIAMETER?' : 'END MILL DIAMETER?', k === 'bore' ? `Smaller than the ${show(u.bd)} bore.` : 'In inches. Fractions work.', v => !(v > 0 && v <= 12) ? 'Type the diameter.' : k === 'bore' && (u.bd - v) / 2 - .01 < .1 * v ? 'Too big for this bore. Use a smaller end mill.' : '');
+    if (k === 'button') u.ins = yield N(q('ins'), 'INSERT DIAMETER?', 'The round insert, not the whole cutter.', v => v > 0 && v < u.d ? '' : 'It has to be smaller than the cutter.');
+    u.sfm = yield N(q('sfm'), 'C-SP? (SFM)', k === 'drill' ? 'Drill speed in Shop jobs has starting numbers.' : tap ? 'Surface speed of the tap.' : 'Safe start in Shop jobs has starting numbers.', v => !(v > 0 && v <= 5000) ? 'Type the surface speed.' : '');
+    if (!tap) u.fr = yield N(q('fr'), 'FR? (INCH PER REV)', k === 'drill' ? 'Like .004.' : 'Chip per tooth × number of teeth.', v => v > 0 && v <= .25 ? '' : 'Type the feed per rev. It should be a small number, like .008.');
+    if (fam === 'ln' || k === 'face') u.step = yield N(q('step'), 'DEPTH PER PASS?', `The whole cut is ${show(u.dep)} deep.`, v => v > 0 ? '' : 'Type a depth bigger than 0.');
+    if (k === 'bore') { u.step = yield N(q('step'), 'Z PER TURN?', 'It spirals down. This is how far it drops each time around.', v => v > 0 && v <= u.d ? '' : 'More than 0, and not more than the end mill diameter.'); u.ae = yield N(q('ae'), 'STEP OVER?', 'How much wider each trip gets, per side.', v => v > 0 && v <= u.d * .9 ? '' : `More than 0, and not more than ${show(u.d * .9)}.`); }
+    if (ang) u.step = yield N(q('step'), 'Z STEP DOWN?', 'The most it drops each pass. Smaller is smoother.', v => v < .0005 || v > u.dep ? 'At least .0005, and not more than the slope depth.' : slope({ ...u, T0: 0, a: 0, b: 1, s: v }).err || '');
+    u.cool = yield P(q('cool'), 'COOLANT?', [['off', 'OFF'], ['flood', 'FLOOD', M.cool.flood], ['thru', 'THRU', M.cool.thru]]);
+    u.air = u.cool !== 'off' ? 'off' : yield P(q('air'), 'AIR BLAST?', [['off', 'OFF'], ['flood', 'OUTSIDE', M.air.flood || 'Need the M code', !M.air.flood], ['thru', 'THRU', M.air.thru || 'Need the M code', !M.air.thru]]);
+    // the shape
+    if (fam === 'pt') {
+      u.holes = []; const pat = yield P(q('pat'), 'WHERE ARE THE HOLES?', [['pts', 'TYPE EACH HOLE'], ['bc', 'BOLT CIRCLE']]);
+      if (pat === 'bc') { const x = yield N(q('bx'), 'CENTER X?', 'Middle of the bolt circle.'), y = yield N(q('by'), 'CENTER Y?', 'Middle of the bolt circle.'), D = yield N(q('bD'), 'BOLT CIRCLE DIAMETER?', '', pos('Type the diameter.')), n = yield N(q('bn'), 'HOW MANY HOLES?', '', whole(2, 60)), a = yield N(q('ba'), 'ANGLE OF FIRST HOLE?', '0 is straight to the right. Plus goes counterclockwise.'); for (let j = 0; j < n; j++) { const t = rad(a + j * 360 / n); u.holes.push([R5(x + D / 2 * Math.cos(t)), R5(y + D / 2 * Math.sin(t))]); } }
+      else for (let j = 0; ; j++) { const x = yield N(q('x' + j), `HOLE ${j + 1}, X?`, ''), y = yield N(q('y' + j), `HOLE ${j + 1}, Y?`, ''); u.holes.push([x, y]); if (j > 58 || (yield P(q('m' + j), 'ANOTHER HOLE?', [['y', 'YES'], ['n', 'NO']])) === 'n') break; }
+    } else if (fam === 'ln') { u.x1 = yield N(q('x1'), 'START X?', 'Start of the line on the part.'); u.y1 = yield N(q('y1'), 'START Y?', 'Start of the line on the part.'); u.x2 = yield N(q('x2'), 'END X?', 'End of the line on the part.'); u.y2 = yield N(q('y2'), 'END Y?', 'End of the line on the part.', v => Math.hypot(u.x2 - u.x1, v - u.y1) > .001 ? '' : 'The end has to be different from the start.'); }
+    else if (k === 'face') { u.x1 = yield N(q('x1'), 'X AT LEFT EDGE?', ''); u.x2 = yield N(q('x2'), 'X AT RIGHT EDGE?', '', v => v > u.x1 ? '' : 'It has to be more than the left edge.'); u.y1 = yield N(q('y1'), 'Y AT FRONT EDGE?', 'The edge closest to you.'); u.y2 = yield N(q('y2'), 'Y AT BACK EDGE?', '', v => v > u.y1 ? '' : 'It has to be more than the front edge.'); }
+    else if (k === 'bore') { u.x = yield N(q('x'), 'CENTER X?', 'Middle of the bore.'); u.y = yield N(q('y'), 'CENTER Y?', 'Middle of the bore.'); }
+    else { const [U, V] = DIRS[u.q]; u.T0 = yield N(q('T0'), `${U} AT TOP OF SLOPE?`, 'Where the angle starts.'); u.a = yield N(q('a'), `${V} AT ONE END OF PART?`, 'The tool feeds back and forth between the ends.'); u.b = yield N(q('b'), `${V} AT OTHER END?`, '', v => Math.abs(v - u.a) > .001 ? '' : 'The two ends cannot be the same.'); u.s = u.step; }
+    g.units.push(u);
+    if (i > 10 || (yield P(q('more'), 'ADD ANOTHER UNIT OR END?', [['add', 'ADD ANOTHER UNIT'], ['end', 'END', 'Write the code']])) === 'end') return g;
+  }
 }
-function code(k, kind, s) {
-  const { U, V } = s, at = `${U}[#113+#106*#100*#112] Z[#114-#100*#111]`;
-  return [`O${String(Math.round(k.O)).padStart(4, '0')} (SLOPE - ${KIND[kind]})`, '(WRITTEN FOR THIS TOOL)', ...(kind === 'button' ? [`(CUTTER DIA ${n4(k.D)}  RADIUS ${n4(s.R)})`, `(INSERT DIA ${n4(k.I)}  RADIUS ${n4(s.r)})`] : [`(TOOL DIA ${n4(k.D)}  RADIUS ${n4(s.R)})`, kind === 'ball' ? `(BALL RADIUS ${n4(s.r)})` : '(SHARP CORNER, NO CORNER RADIUS)']), `(TOOL OFFSET H${Math.round(k.H)})`, `(${n4(k.C)} SFM IS ${s.rpm} RPM)`, `(${n4(k.A)} DEG UP FROM FLAT, ${n4(k.Z)} DEEP)`, '(DIFFERENT TOOL - MAKE A NEW PROGRAM)', `(${U} AND ${V} ZERO FROM MAIN PROGRAM)`, '(Z0 IS TOP OF SLOPE)', '(TOUCH TOOL OFF AT ITS TIP)',
-    '(NUMBERS FOR THIS JOB)', `#101=${n4(k.A)} (ANGLE UP FROM FLAT)`, `#102=${n4(k.Z)} (SLOPE DEPTH)`, `#103=${n4(k.D)} (CUTTER DIAMETER)`, `#104=${n4(s.r)} (ROUND EDGE RADIUS)`, `#105=${n4(k.T)} (${U} AT TOP OF SLOPE)`, `#106=${s.dir} (1 IS DOWN TO ${U}+, -1 TO ${U}-)`, `#107=${n4(k.s)} (BIGGEST STEP DOWN)`, `#108=${n4(s.hi)} (${V} START, OFF PART)`, `#109=${n4(s.lo)} (${V} END, OFF PART)`, `#115=${n4(k.F)} (FEED IN PER MIN)`, `#116=${n4(k.C)} (SFM)`,
-    '(MATH - DO NOT CHANGE)', '#110=2*FUP[[#102/#107+1]/2] (PASSES)', '#111=#102/[#110-1] (STEP DOWN)', '#112=#111/TAN[#101] (STEP OVER)', `#113=#105+#106*[#103/2-#104+#104*SIN[#101]] (${U} SHIFT)`, '#114=#104*[COS[#101]-1] (Z SHIFT)', '#117=ROUND[#116*12/[3.1416*#103]] (RPM)', '#100=0 (PASS COUNTER)',
-    '(START ABOVE AND OFF THE PART)', 'G91 G28 Z0', 'G90 G94 G17 G40 G80', 'S#117 M3', `G0 ${U}#113 ${V}#108`, `G43 Z1. H${Math.round(k.H)}`, 'Z0.1',
-    '(CUT BACK AND FORTH)', 'WHILE[#100LT#110]DO1', `G1 ${at} F#115`, `${V}#109`, '#100=#100+1', at, `${V}#108`, '#100=#100+1', 'END1',
-    '(GO HOME)', 'G0 Z1.', 'G91 G28 Z0', 'G90', 'M99', '%'].join('\n');
+// Answers are kept as a list. Playing them back gives the next question, and drops anything that no longer fits after a change.
+const value = (q, v, parse) => q.opts || q.text ? v : parse(v);
+const wrong = (q, v, parse) => { if (q.opts) { const o = q.opts.find(x => x[0] === v); return o && !o[3] ? '' : 'x'; } const n = value(q, v, parse); return n === null || n === undefined || n === '' || (!q.text && !isFinite(n)) ? 'Type a number.' : q.ok(n); };
+function play(ans, parse) { const it = flow(), past = []; let r = it.next(); for (const a of ans) { if (r.done || r.value.id !== a[0] || wrong(r.value, a[1], parse)) break; past.push([r.value, a[1]]); r = it.next(value(r.value, a[1], parse)); } return { past, q: r.done ? null : r.value, prog: r.done ? r.value : null }; }
+
+// ---------- the math ----------
+const rpmOf = (sfm, d) => Math.max(1, Math.round(sfm * 12 / (Math.PI * d)));
+// A slope cut in steps. The round edge of the tool touches partway up its curve, so the tool sits over and a little low.
+function slope(u) {
+  const Rc = u.d / 2, r = u.k === 'ball' ? Rc : u.k === 'button' ? u.ins / 2 : 0, [U, V, dir] = DIRS[u.q], A = rad(u.A), n = 2 * Math.ceil((u.dep / u.s + 1) / 2 - 1e-9), dz = u.dep / (n - 1), du = dz / Math.tan(A), along = dz / Math.sin(A);
+  if (r && along > r) return { err: 'Too big for this tool and angle. Use a smaller step.' };
+  if (du > u.d * .9) return { err: 'At this angle, that steps over wider than the tool. Use a smaller step.' };
+  const shift = Rc - r + r * Math.sin(A), drop = r * (1 - Math.cos(A)), wide = u.dep / Math.tan(A);
+  return { U, V, dir, r, n, wide, dz, du, shift, drop, ridge: r ? r - Math.sqrt(r * r - along * along / 4) : dz * Math.cos(A), side: Math.max(0, (wide - shift - Rc) * Math.tan(A)), lo: Math.min(u.a, u.b) - Rc - .1, hi: Math.max(u.a, u.b) + Rc + .1, start: u.T0 + dir * shift, deep: u.z - u.dep - drop };
 }
-// Side view, always drawn downhill to the right
-function pic(k, s) {
-  const A = rad(k.A), m = Math.min(190 / s.wide, 120 / k.Z), w = s.wide * m, h = k.Z * m, x0 = 120, y0 = 90, big = Math.min(1, 62 / (s.R * m)), R = s.R * m * big, r = s.r * m * big, cx = x0 + w * .5 + (R - r) + r * Math.sin(A), cy = y0 + h * .5 - r * Math.cos(A), b = cy + r, top = Math.max(18, b - Math.max(2.1 * r, 70));
-  const t = `M${cx - R} ${top}V${b - r}A${r} ${r} 0 0 0 ${cx - R + r} ${b}H${cx + R - r}A${r} ${r} 0 0 0 ${cx + R} ${b - r}V${top}Z`, tx = (x, y, q, a = 'middle') => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="14" font-weight="600" fill="var(--ink)">${q}</text>`, W = Math.max(x0 + w + 80, cx + R + 16), H = y0 + h + 62;
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Side view of the slope, with the tool touching it partway down"><path d="M14 ${y0}H${x0}L${x0 + w} ${y0 + h}V${y0 + h + 34}H14Z" fill="#8b90a9"/><path d="${t}" fill="#dfe3ff" fill-opacity=".9" stroke="#2434a8" stroke-width="2"/><path d="M${x0} ${y0}L${x0 + w} ${y0 + h}" stroke="#ff8a5c" stroke-width="3"/><circle cx="${x0}" cy="${y0}" r="5" fill="#ff8a5c"/>${tx(x0 - 6, y0 - 12, `Top edge, Z0`, 'end')}<text x="24" y="${y0 + 24}" font-size="14" font-weight="600" fill="#14162b">Part</text>${tx(Math.min(x0 + w + 8, W - 50), y0 + h + 52, `${s.U}${s.dir > 0 ? '+' : '−'} →`, 'middle')}</svg>`;
+// Tapping feed has to match the thread, so pick an RPM whose feed comes out even at two decimals
+function tapRun(rpm, pitch) { let best = null; for (let s = rpm; s >= Math.max(1, Math.floor(rpm * .85)); s--) { const F = s * pitch, E = Math.abs(R5(F, 2) - F) / F; if (!best || E < best.E - 1e-12) best = { s, F: R5(F, 2), E }; if (best.E < 1e-9) break; } return best; }
+
+// ---------- writing the code ----------
+function write(g) {
+  const M = MACH[g.mach], fan = g.mach === 'fan', change = fan || g.units.length > 1, out = [], notes = [], warn = [], say = (...l) => l.forEach(x => out.push(x));
+  g.units.forEach((u, i) => {
+    const k = u.k, tap = k === 'tap' || k === 'ptap', zc = u.z + .1, zs = Math.max(u.z, 0) + 1, on = u.cool !== 'off' ? ' ' + M.cool[u.cool] : u.air !== 'off' ? ' ' + M.air[u.air] : '', off = g.off ? g.off + ' ' : '', rpm = tap ? 0 : rpmOf(u.sfm, u.d), F = tap ? 0 : R5(u.fr * rpm, 1) || .1, n = `UNIT ${i + 1}`;
+    if (rpm > 12000) warn.push(`${n} needs ${rpm} RPM. Check that your machine can turn that fast.`);
+    const zz = (a, b) => `Z[${c(a)}-${b}]`;
+    say(`M1 (UNIT ${i + 1} ${KIND[k]})`); if (!i) say('G91 G28 Z0'); if (change) say(`T${u.T} M6`);
+    const head = (x, y) => say(`G90 G94 ${off}G0 X${c(x)} Y${c(y)}${tap ? '' : ` S${rpm} M3`}`, `G43 H${u.T} Z${c(zs)}${on}`), tail = cyc => say(cyc ? 'G80 M9' : `G0 Z${c(zs)} M9`, 'G91 G28 Z0 M5');
+    const note = t => notes.push(`(T${u.T} ${t})`), size = `${c(u.d)} DIA ${c(u.d / 2)} RAD`, sp = `(${c(u.sfm)} SFM ${c(u.fr)} FR)`;
+    if (k === 'drill') {
+      const tip = u.pt === 'tip' ? 0 : u.d / 2 / Math.tan(rad(+u.pt / 2)); note(`DRILL ${size}`); notes.push(sp); head(...u.holes[0]);
+      say(`G98 ${u.peck ? 'G83' : 'G81'} Z${c(u.z - u.dep - tip)} R${c(zc)}${u.peck ? ` Q${c(Math.min(u.peck, u.dep + tip))}` : ''} F${c(F, 1)}`, ...u.holes.slice(1).map(h => `X${c(h[0])} Y${c(h[1])}`)); tail(true);
+      warn.push(`${n}: the drill tip goes to Z${c(u.z - u.dep - tip)}${tip ? `, because the point is ${show(tip)} long` : ''}. Make sure nothing is under it.`);
+    } else if (tap) {
+      const p = thread(u.th)[1], nom = tapDia(u.th, u.met), pitch = u.met ? p / 25.4 : 1 / p, t = tapRun(rpmOf(u.sfm, nom), pitch);
+      note(`TAP ${u.met ? 'M' : ''}${u.th} ${c(nom)} DIA`); notes.push(`(${c(u.sfm)} SFM ${t.s} RPM)`); head(...u.holes[0]);
+      say(`M29 S${t.s}`, `G98 G84 Z${c(u.z - u.dep)} R${c(u.z + .2)}${k === 'ptap' ? ` Q${c(u.peck)}` : ''} F${c(t.F, 2)}`, ...u.holes.slice(1).map(h => `X${c(h[0])} Y${c(h[1])}`)); tail(true);
+      u.tap = { ...t, pitch, nom }; warn.push(`${n}: compare the M29 and G84 lines with a tapping program that already runs on your machine.`, `${n}: the tap goes to Z${c(u.z - u.dep)}. The drilled hole has to be deeper than that.`);
+      if (k === 'ptap') warn.push(`${n}: a setting in the control (parameter 5200, bit 5) decides if the tap backs all the way out or just a little. Watch the first hole.`);
+    } else if (k === 'ctr' || k === 'lft' || k === 'rgt') {
+      const L = Math.hypot(u.x2 - u.x1, u.y2 - u.y1), a = (u.x2 - u.x1) / L, b = (u.y2 - u.y1) / L, r = u.d / 2, s = k === 'ctr' ? 0 : k === 'lft' ? r : -r, e = r + .1, X1 = u.x1 - b * s - a * e, Y1 = u.y1 + a * s - b * e, X2 = u.x2 - b * s + a * e, Y2 = u.y2 + a * s + b * e, m = Math.ceil(u.dep / u.step - 1e-9);
+      note(`END MILL ${size}`); notes.push(sp); head(X1, Y1); say(`Z${c(zc)}`);
+      if (m === 1) say(`G1 Z${c(u.z - u.dep)} F${c(F, 1)}`, `X${c(X2)} Y${c(Y2)}`);
+      else say('#100=0', `WHILE[#100LT${m}]DO1`, '#100=#100+1', `G0 X${c(X1)} Y${c(Y1)}`, `G1 ${zz(u.z, `#100*${c(u.dep)}/${m}`)} F${c(F, 1)}`, `X${c(X2)} Y${c(Y2)}`, `G0 Z${c(zc)}`, 'END1');
+      tail(); warn.push(`${n}: the tool comes down off the part and runs ${show(e)} past both ends of the line. Keep clamps out of the way.`); if (k !== 'ctr') warn.push(`${n}: the tool size is already figured in, with no G41 or G42. ${k === 'lft' ? 'Left is a climb cut.' : 'Right is a conventional cut.'}`);
+    } else if (k === 'face') {
+      const along = u.x2 - u.x1 >= u.y2 - u.y1, [a1, a2, b1, b2] = along ? [u.x1, u.x2, u.y1, u.y2] : [u.y1, u.y2, u.x1, u.x2], w = b2 - b1, need = w + .1 * u.d - u.d, rows = need <= 0 ? 1 : Math.ceil(need / (.7 * u.d) - 1e-9) + 1, gap = rows > 1 ? need / (rows - 1) : 0, e = u.d / 2 + .1, lo = a1 - e, hi = a2 + e, A = along ? 'X' : 'Y', B = along ? 'Y' : 'X', row = j => (b1 + b2) / 2 + (j - (rows - 1) / 2) * gap, m = Math.ceil(u.dep / u.step - 1e-9);
+      const at = (p, q) => along ? [p, q] : [q, p]; note(`FACE MILL ${size}`); notes.push(sp); head(...at(lo, row(0))); say(`Z${c(zc)}`);
+      const pass = []; for (let j = 0; j < rows; j++) { if (j) pass.push(`${B}${c(row(j))}`); pass.push(`${A}${c(j % 2 ? lo : hi)}`); }
+      if (m === 1) say(`G1 Z${c(u.z - u.dep)} F${c(F, 1)}`, ...pass); else say('#100=0', `WHILE[#100LT${m}]DO1`, '#100=#100+1', `G0 X${c(at(lo, row(0))[0])} Y${c(at(lo, row(0))[1])}`, `G1 ${zz(u.z, `#100*${c(u.dep)}/${m}`)} F${c(F, 1)}`, ...pass, `G0 Z${c(zc)}`, 'END1');
+      tail(); warn.push(`${n}: it ends at Z${c(u.z - u.dep)}. The cutter runs ${show(e)} past the part in ${A}, so keep clamps and stops low.`);
+    } else if (k === 'bore') {
+      const r = u.d / 2, rf = (u.bd - u.d) / 2, rr = rf - .01; let r1 = Math.min(.45 * u.d, rr); if (rr - r1 < .005) r1 = rr;
+      const m = r1 === rr ? 1 : Math.ceil((rr - r1) / u.ae - 1e-9) + 1, s = m > 1 ? (rr - r1) / (m - 1) : 0, t = Math.ceil(u.dep / u.step - 1e-9), top = u.z + .05, fx = p => `F[${c(F, 1)}*${p}/[${p}+${c(r)}]]`, deep = Math.floor(rf / (rf + r) * F * 10) / 10 || .1;
+      note(`END MILL ${size}`); notes.push(sp, `(BORE ${c(u.bd)} DIA ${c(u.dep)} DEEP)`); head(u.x, u.y); say(`Z${c(top)}`, `#101=${c(r1, 5)}`);
+      const X = `X[${c(u.x)}+#101]`.replace('[0+#101]', '#101'), ring = (D) => [`G1 ${X} ${fx('#101')}`, '#100=0', `WHILE[#100LT${t}]DO${D}`, '#100=#100+1', `G3 I-#101 ${zz(u.z, `#100*${c(u.dep)}/${t}`)}`, `END${D}`, 'G3 I-#101', `G1 X${c(u.x)}`];
+      if (m > 1) say(`WHILE[#101LT${c(rr + s / 2)}]DO1`, ...ring(2), `G0 Z${c(top)}`, `#101=#101+${c(s, 5)}`, 'END1', `G1 Z${c(u.z - u.dep)}`); else say(...ring(1));
+      say(`X${c(u.x + rf)} F${c(deep, 1)}`, `G3 I-${c(rf)}`, `G1 X${c(u.x)}`); tail();
+      warn.push(`${n}: it spirals down, then takes .010 per side to finish at Z${c(u.z - u.dep)}. Make sure nothing is under the jaws there.`, `${n}: clamp the jaws on a slug or ring first, with the same pressure you will run.`, `${n}: bore one a little small and measure it before you trust the size.`);
+    } else {
+      const s = slope(u), { U, V } = s, at = `${U}[${c(s.start)}${s.dir > 0 ? '+' : '-'}#100*${c(s.wide)}/${s.n - 1}] ${zz(u.z - s.drop, `#100*${c(u.dep)}/${s.n - 1}`)}`;
+      note(k === 'button' ? `BUTTON CUTTER ${size}` : k === 'ball' ? `BALL MILL ${size}` : `END MILL ${size}`); if (k === 'button') notes.push(`(INSERT ${c(u.ins)} DIA ${c(u.ins / 2)} RAD)`); notes.push(sp, `(${c(u.A)} DEG ${c(u.dep)} DEEP)`);
+      head(...(U === 'X' ? [s.start, s.hi] : [s.hi, s.start])); say(`Z${c(zc)}`, '#100=0', `WHILE[#100LT${s.n}]DO1`, `G1 ${at} F${c(F, 1)}`, `${V}${c(s.lo)}`, '#100=#100+1', at, `${V}${c(s.hi)}`, '#100=#100+1', 'END1'); tail();
+      if (s.side > 0) warn.push(k === 'button' && s.side + s.drop > s.r + 1e-9 ? `${n}: rough the corner off first. If it is still square, the side of the cutter body would hit metal.` : `${n}: rough the corner off first if it is still square. This slope is wider than the tool covers, so the side of the tool would cut too.`);
+      warn.push(`${n}: the tip goes down to Z${c(s.deep)}${s.drop > 1e-9 ? `, which is ${show(s.drop)} below the slope` : ''}. Make sure nothing is under it.`, `${n}: it runs ${V}${show(s.hi)} to ${V}${show(s.lo)}, past both ends. Keep clamps out of the way.`);
+    }
+  });
+  if (!fan) warn.unshift('Call it from your main program with M98 P' + g.o + '. The main program sets the work zero' + (change ? '.' : ' and loads the tool.'));
+  warn.push('M9 is used to shut off all coolant and air. Confirm that on your machine.');
+  return { code: [`O${String(g.o).padStart(4, '0')}`, `(${M.name}${g.off ? ' ' + g.off : ''})`, `(X0 Y0 ${ZERO[g.zero]})`, ...notes, ...out, 'G90', fan ? 'M30' : 'M99'].join('\n'), warn };
 }
-// Diameter, speed, feed and tool offset are kept apart for each tool, so one tool's numbers never end up in another tool's program.
-const own = (kind, n) => n + '_' + kind;
-// Top view, X to the right and Y up, the way you stand at the machine
-function plan(k, s) {
-  const P = (u, v) => { const a = s.dir * u, [x, y] = s.U === 'X' ? [a, v] : [v, a]; return [x, -y]; }, pts = [[-70, 0], [70, 130], [-70, 130], [70, 0], [0, -22], [70, 152]].map(q => P(...q)), x0 = Math.min(...pts.map(p => p[0])), y0 = Math.min(...pts.map(p => p[1])), W = Math.max(...pts.map(p => p[0])) - x0, H = Math.max(...pts.map(p => p[1])) - y0, L = 74, T = 40;
-  const S = (u, v) => { const [x, y] = P(u, v); return [x - x0 + L, y - y0 + T]; }, box = (u1, v1, u2, v2, fill) => { const a = S(u1, v1), b = S(u2, v2); return `<rect x="${Math.min(a[0], b[0])}" y="${Math.min(a[1], b[1])}" width="${Math.abs(a[0] - b[0])}" height="${Math.abs(a[1] - b[1])}" fill="${fill}"/>`; };
-  const tx = (x, y, q, a) => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="14" font-weight="600" fill="var(--ink)">${q}</text>`, path = []; for (let i = 0; i < 6; i++) { const u = 8 + i * 11, e = i % 2 ? [-15, 145] : [145, -15]; path.push(S(u, e[0]), S(u, e[1])); }
-  const lo = Math.min(k.a, k.b), hi = Math.max(k.a, k.b), e1 = S(0, 0), e2 = S(0, 130), t0 = S(0, 150), t1 = S(0, -18), n = (c, x) => c + show(x), flat = s.U === 'X';
-  const ends = flat ? tx(L - 8, e1[1] + 5, n('Y', lo), 'end') + tx(L - 8, e2[1] + 5, n('Y', hi), 'end') : tx(e1[0], T - 12, n('X', lo), 'middle') + tx(e2[0], T - 12, n('X', hi), 'middle'), top = flat ? tx(t0[0], T - 12, `Top edge ${n('X', k.T)}`, 'middle') : tx(L - 4, t0[1] + 5, n('Y', k.T), 'end');
-  return `<svg viewBox="0 0 ${W + L + 30} ${H + T + 20}" role="img" aria-label="Top view of the part, with the tool feeding back and forth across the slope">${box(-70, 0, 0, 130, '#8b90a9')}${box(0, 0, 70, 130, '#b9bdd1')}<path d="M${path.map(p => p.join(' ')).join('L')}" fill="none" stroke="#2434a8" stroke-width="2.5"/><path d="M${t0.join(' ')}L${t1.join(' ')}" stroke="#ff8a5c" stroke-width="3"/>${ends}${top}</svg>`;
+
+// ---------- a small control that reads the finished code ----------
+function control(txt) {
+  const V = {}, at = { X: 0, Y: 0, Z: 0 }, mv = [], L = txt.split('\n'), stack = []; let g = null, abs = null, rpm = 0, spin = false, F = 0, T = 0, H = 0, off = '', cyc = null, rigid = 0, lifted = false, i = 0, left = 5e5, cool = false;
+  const bad = m => { throw new Error(m); };
+  const evaluate = s => { let p = 0; const atom = () => { if (s[p] === '-') { p++; return -atom(); } if (s[p] === '[') { p++; const v = sum(); if (s[p++] !== ']') bad('bracket in ' + s); return v; } let m = /^#(\d+)/.exec(s.slice(p)); if (m) { p += m[0].length; if (V[m[1]] === undefined) bad('#' + m[1] + ' is empty'); return V[m[1]]; } m = /^(\d+\.?\d*|\.\d+)/.exec(s.slice(p)); if (!m) bad('cannot read ' + s); p += m[0].length; return +m[0]; }, mul = () => { let v = atom(); while (s[p] === '*' || s[p] === '/') v = s[p++] === '*' ? v * atom() : v / atom(); return v; }, sum = () => { let v = mul(); while (s[p] === '+' || s[p] === '-') v = s[p++] === '+' ? v + mul() : v - mul(); return v; }; const v = sum(); if (p !== s.length) bad('cannot read ' + s); return v; };
+  const move = (to, kind, extra = {}) => { if (!lifted && (to.X !== at.X || to.Y !== at.Y)) bad('moves before Z is home'); mv.push({ k: kind, a: { ...at }, b: { ...at, ...to }, rpm: spin ? rpm : 0, F, T, H, off, cool, ...extra }); Object.assign(at, to); };
+  while (i < L.length) {
+    if (!--left) bad('never ends'); const raw = L[i++]; if (!/^[A-Z0-9 #=\[\]()+\-*\/.,]*$/.test(raw)) bad('character in ' + raw); const s = raw.replace(/\(.*?\)/g, '').trim(); if (!s || /^O\d/.test(s)) continue; let m;
+    if (m = /^#(\d+)=(.+)$/.exec(s)) { V[m[1]] = evaluate(m[2]); continue; }
+    if (m = /^WHILE\[(.+)LT(.+)\]DO(\d)$/.exec(s)) { if (evaluate(m[1]) < evaluate(m[2])) stack.push([m[3], i - 1]); else { while (L[i] !== 'END' + m[3]) if (++i >= L.length) bad('no END'); i++; } continue; }
+    if (m = /^END(\d)$/.exec(s)) { const t = stack.pop(); if (!t || t[0] !== m[1]) bad('END does not match'); i = t[1]; continue; }
+    if (s === 'M99' || s === 'M30') { if (!abs || spin || cool || cyc || stack.length || i !== L.length) bad('does not end clean'); return { mv, end: s }; }
+    const w = {}, re = /([A-Z])(-?#\d+|-?\[(?:[^\[\]]|\[(?:[^\[\]]|\[[^\]]*\])*\])*\]|-?\d+\.?\d*|-?\.\d+)/g; let q, rest = s; while (q = re.exec(s)) { rest = rest.replace(q[0], ''); (w[q[1]] = w[q[1]] || []).push(evaluate(q[2])); } if (rest.trim()) bad('cannot read ' + s);
+    const G = w.G || [], Ms = w.M || [], has = k => w[k] && w[k].length; let home = false, start = null;
+    for (const x of G) { if (x === 0 || x === 1 || x === 3) g = x; else if (x === 90) abs = true; else if (x === 91) abs = false; else if (x === 28) home = true; else if (x === 80) cyc = null; else if (x === 81 || x === 83 || x === 84) start = x; else if (x >= 54 && x <= 59) off = 'G' + x; else if (x === 43) { if (!has('H')) bad('G43 with no H'); H = w.H[0]; if (T && H !== T) bad('H does not match the tool'); } else if (![94, 98].includes(x)) bad('G' + x); }
+    if (has('S')) rpm = w.S[0]; if (has('F')) F = w.F[0]; if (has('T')) T = w.T[0];
+    for (const x of Ms) { if (x === 3) { if (!rpm) bad('M3 with no speed'); spin = true; } else if (x === 5) spin = false; else if (x === 6) { if (spin || cool || !lifted) bad('tool change not safe'); H = 0; } else if (x === 9) cool = false; else if ([8, 50, 51, 81].includes(x)) cool = true; else if (x === 29) rigid = rpm; else if (x !== 1) bad('M' + x); }
+    if (home) { if (abs || w.Z[0] !== 0 || has('X') || has('Y')) bad('home'); at.Z = 99; lifted = true; cyc = null; rigid = 0; continue; }
+    const to = {}; for (const k of 'XYZ') if (has(k)) to[k] = w[k][0];
+    if (start) { if (!abs || !has('Z') || !has('R') || !F || !H) bad('cycle'); if (start === 84 && !rigid) bad('tapping with no M29'); if (start === 83 && !(w.Q && w.Q[0] > 0)) bad('no peck'); cyc = { G: start, Z: to.Z, R: w.R[0], Q: has('Q') ? w.Q[0] : 0, back: at.Z }; delete to.Z; }
+    if (cyc) { if (cyc.R > cyc.back || cyc.Z > cyc.R) bad('cycle heights'); if (start || has('X') || has('Y')) { move(to, 'rapid'); mv.push({ k: 'hole', cyc: { ...cyc }, a: { ...at }, b: { ...at }, rpm: cyc.G === 84 ? rigid : spin ? rpm : 0, F, T, H, off, cool }); } continue; }
+    if (!Object.keys(to).length && g !== 3) continue; if (!abs) bad('incremental move'); if (to.Z !== undefined && !H) bad('no tool length');
+    if (g === 0) move(to, 'rapid'); else { if (!spin || !F) bad('cuts with no speed or feed'); if (g === 1) move(to, 'cut'); else if (has('I')) { if (has('X') || has('Y')) bad('arc'); move(to, 'circle', { I: w.I[0] }); } else if (G.length || has('X') || has('Y')) bad('arc'); }
+  }
+  bad('no M99 or M30');
 }
-const cap = t => `<p style="margin:14px 0 4px;text-align:center;font-weight:600">${t}</p>`;
-const run = kind => q => { const k = { ...q }; for (const n of ['D', 'C', 'F', 'H']) k[n] = q[own(kind, n)] ?? q[n]; for (const n of ['A', 'Z', 'D', 'T', 's', 'F', 'C']) k[n] = Math.round(k[n] * 1e4) / 1e4; const s = slope(k, kind); if (s.err) return s; const e = show, { U, V } = s, c = code(k, kind, s), warn = [];
-  if (kind === 'button' && s.side + s.drop > s.r + 1e-9) warn.push(`Rough the corner off first. If it is still square, the side of the cutter body would hit metal about ${e(s.side + s.drop)} tall, and the inserts only cut ${e(s.r)} up.`);
-  else if (s.side > 0) warn.push(`This slope is wider than the tool covers. If the corner is still square, the side of the tool will cut up to ${e(s.side + s.drop)} tall. Rough it off first.`);
-  warn.push(`The tip goes down to Z${e(s.deep)}${s.drop > 1e-9 ? `, which is ${e(s.drop)} below the slope` : ''}. Make sure nothing is under it, like the vise or a step on the part.`, `The tool runs ${V}${e(s.hi)} to ${V}${e(s.lo)}, past both ends of the part, so the tool clears before it steps down. Keep clamps out of the way.`);
-  if (s.rpm > 10000) warn.push(`This needs ${s.rpm} RPM. Check that your machine can turn that fast.`);
-  return { out: [['Passes', String(s.N)], ['Spindle speed', s.rpm + ' RPM'], [`First pass`, `${U}${e(s.start)}, Z${e(-s.drop)}`], ['Last pass', `${U}${e(s.last)}, Z${e(s.deep)}`], [s.r ? 'Ridges left' : 'Stairs left', s.ridge < .0001 ? 'under .0001 in.' : 'about ' + s.ridge.toFixed(4).replace(/^0/, '') + ' in.'], ['Cutting time', s.mins < 1 ? 'under a minute' : `about ${Math.round(s.mins)} min`]], code: c, warn, fig: cap('Top view') + plan(k, s) + cap('Side view') + pic(k, s),
-    lines: [`RPM: ${e(k.C)} SFM × 12 ÷ (3.1416 × ${e(k.D)}) = ${s.rpm}`, `Passes: ${e(k.Z)} deep ÷ ${e(k.s)} a step, plus one at the top, rounded up to an even number = ${s.N}`, `Exact step down: ${e(k.Z)} ÷ ${s.N - 1} steps = ${s.dz.toFixed(5).replace(/^0/, '')}`, `Step over: step down ÷ tan(${e(k.A)}°) = ${s.du.toFixed(5).replace(/^0/, '')}`, `Sideways shift: ${s.r ? `${e(s.R)} − ${e(s.r)} + ${e(s.r)} × sin(${e(k.A)}°)` : 'half the cutter'} = ${e(s.shift)}`, ...(s.r ? [`Tip sits lower by ${e(s.r)} × (1 − cos(${e(k.A)}°)) = ${e(s.drop)}`] : [])],
-    why: `${s.r ? `The RPM uses the full cutter diameter. On this slope the tool touches closer to its center, where it is about ${e(2 * s.shift)} across, so the real surface speed there is about ${Math.round(k.C * s.shift / s.R)} SFM. ` : ''}${s.r ? 'A round edge touches the slope partway up its curve, not at its lowest point. So the tool sits off to the side and a little low, and the program works that out. ' : 'A square end mill cuts at its corner, so it only shifts over by half the cutter. It leaves small stairs. '}Each pass is figured from the start, so rounding cannot add up. Pass 10 is always 9 steps from the top. The variables #100 to #117 are shared with other programs, so check that your main program does not use them. This is a subprogram, so the main program has to load the tool and set the work offset first, then call it with M98 P${Math.round(k.O)}. It has no coolant code. This one is still being tested, so show it to your foreman before you run it.` }; };
-const ends = kind => [['T', 'U at top of slope', '0'], ['a', 'V at one end of part', '0'], ['b', 'V at other end of part', '4'], ['s', 'Z step down, at most', '.02'], [own(kind, 'C'), 'Surface speed (SFM)', ''], [own(kind, 'F'), 'Feed (in./min)', ''], [own(kind, 'H'), 'Tool offset (H)', ''], ['O', 'Program number', '']], first = [['A', 'Angle up from flat', '30', true], ['Z', 'Z depth of slope', '.5']];
-const picks = ['q', Object.keys(DIRS), ['Slopes down to X+', 'Slopes down to X−', 'Slopes down to Y+', 'Slopes down to Y−'], 'xp'], ref = 'Prove it out first. Check it on the graphics, then run it above the part in single block with your hand on feed hold.';
-// U is the axis the slope runs down, V is the axis the tool feeds along. The boxes show the real letters.
-const say = (key, n, v) => n.replace(/^U/, DIRS[v.q][0]).replace(/^V/, DIRS[v.q][1]);
-const about = 'Fill in the boxes and it writes the program. It feeds back and forth and steps down to cut a slope. This is a first version to try out.';
-JOBS.slope = { name: 'Slope program', tag: 'Writes a macro to cut an angle in steps', mode: 'Ball mill', about, ref, picks, say, fields: [...first, [own('ball', 'D'), 'Ball mill diameter', '.5'], ...ends('ball')], run: run('ball'),
-  alt: [{ mode: 'Button cutter', about, picks, say, fields: [...first, [own('button', 'D'), 'Cutter diameter', '2'], ['I', 'Insert size', '.5'], ...ends('button')], run: run('button') }, { mode: 'Square end mill', about, picks, say, fields: [...first, [own('square', 'D'), 'Cutter diameter', '.5'], ...ends('square')], run: run('square') }] };
-const M = { slope, code }; root.MC = M; if (typeof module !== 'undefined') module.exports = M;
+
+// ---------- pictures, drawn from the code itself ----------
+function top(mv) {
+  const pts = [], cut = mv.filter(m => m.k !== 'rapid'); cut.forEach(m => { const r = m.k === 'circle' ? Math.abs(m.I) : 0, x = m.a.X + (m.I || 0), y = m.a.Y; if (r) pts.push([x - r, y - r], [x + r, y + r]); else pts.push([m.a.X, m.a.Y], [m.b.X, m.b.Y]); }); pts.push([0, 0]);
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), q = Math.min(290 / Math.max(x1 - x0, .01), 230 / Math.max(y1 - y0, .01), 120), W = 360, H = (y1 - y0) * q + 70, X = x => (W - (x1 - x0) * q) / 2 + (x - x0) * q, Y = y => 35 + (y1 - y) * q, seen = new Set(), o = [];
+  const n = v => v.toFixed(1); cut.forEach(m => { const s = m.k === 'hole' ? `<circle cx="${n(X(m.a.X))}" cy="${n(Y(m.a.Y))}" r="7" fill="#8df5c4" stroke="var(--act)" stroke-width="2"/>` : m.k === 'circle' ? `<circle cx="${n(X(m.a.X + m.I))}" cy="${n(Y(m.a.Y))}" r="${n(Math.abs(m.I) * q)}" fill="none" stroke="var(--act)" stroke-width="2"/>` : m.a.X === m.b.X && m.a.Y === m.b.Y ? '' : `<path d="M${n(X(m.a.X))} ${n(Y(m.a.Y))}L${n(X(m.b.X))} ${n(Y(m.b.Y))}" stroke="var(--act)" stroke-width="2"/>`; if (s && !seen.has(s) && seen.size < 900) { seen.add(s); o.push(s); } });
+  const zx = X(0), zy = Y(0); const thin = o.length > 60; return `<svg viewBox="0 0 ${W} ${n(H)}" role="img" aria-label="Top view of where the middle of each tool goes">${o.map(x => thin ? x.replace('stroke-width="2"', 'stroke-width=".7"') : x).join('')}<path d="M${n(zx - 12)} ${n(zy)}H${n(zx + 12)}M${n(zx)} ${n(zy - 12)}V${n(zy + 12)}" stroke="#ff8a5c" stroke-width="3"/><text x="${n(Math.min(zx + 10, 300))}" y="${n(Math.max(zy - 10, 14))}" font-size="14" font-weight="600" fill="var(--ink)">X0 Y0</text></svg>`;
+}
+function make(g) { const r = write(g); try { r.run = control(r.code); } catch (e) { return { err: 'This one did not pass its own check, so the code is hidden. Change a number and try again. (' + e.message + ')' }; } r.count = r.code.split('\n').length; r.fig = top(r.run.mv); return r; }
+const MC = { play, value, wrong, make, write, control, slope, thread, MACH }; root.MC = MC; if (typeof module !== 'undefined') module.exports = MC;
 })(typeof window !== 'undefined' ? window : globalThis);
