@@ -226,7 +226,7 @@ function drawFix() {
 // Codes and charts: a menu, then one screen for each
 const REF = { ins: ['Insert codes', 'What CNMG 432 means'], sym: ['Print symbols', 'GD&T and drawing symbols'], cap: ['Cap screws', 'Counterbore and countersink sizes'], fin: ['Surface finish', 'Ra, N numbers and what each process leaves'], hard: ['Hardness', 'Rockwell, Brinell and Vickers'], ...(HO.SHOW || /[?&]holders/.test(location.search) ? { hold: ['Toolholder codes', 'Lathe tools and boring bars'] } : {}) };
 // How the menu is grouped. A name after job: opens that Shop job, and Back returns here.
-const GROUPS = [['Inspection', ['sym', 'job:samp', 'job:pos', 'fin', 'hard']], ['Tooling and hardware', ['ins', 'cap', 'hold']]];
+const GROUPS = [['Inspection', ['sym', 'job:samp', 'job:pos', 'fin', 'hard', 'job:conv']], ['Tooling and hardware', ['ins', 'cap', 'hold']]];
 const tab = (h, l, on) => `<table><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${l.map((x, i) => `<tr class="row${on(x, i) ? ' on' : ''}" data-r="${i}">${x.map((y, n) => `<td>${n ? y : `<button>${y}</button>`}</td>`).join('')}</tr>`).join('')}</table>`;
 const ans = (h, b, l = []) => `<div class="an">${h}<b>${b}</b>${l.map(x => `<p>${x}</p>`).join('')}</div>`, from = (t, id = '') => `<p class="from"${id}>${t}</p>`;
 const segs = (k, l, v) => `<div class="seg m2">${l.map(([a, b]) => `<button data-${k}="${a}" aria-pressed="${String(a) === String(v)}">${b}</button>`).join('')}</div>`, taps = (k, fn) => $('pic').querySelectorAll(`[data-${k}]`).forEach(b => b.onclick = () => { fn(b.dataset[k]); draw(); });
@@ -274,6 +274,19 @@ function drawRef() {
       $('steps').innerHTML = (r ? `<h2>On every scale</h2><table>${CH.SC.map((q, n) => n === i ? '' : `<tr><td>${CH.SCN[n]} (${q})</td><td>${sp(n)}</td></tr>`).join('')}</table>` : '') + `<h2>The whole chart</h2>${tab(['HB', 'HRB', 'HRC', 'HV'], CH.HARD.map(q => [0, 2, 3, 5].map(n => cell(q[n]))), q => r && r.some(w => cell(w[5]) === q[3]))}` + from('Numbers in parentheses are not commonly used. Converting between scales is never exact, so if the print calls for HRC, test it in HRC.'); };
     $('find').value = R.hv; $('find').oninput = e => { R.hv = e.target.value; show(); }; $('find').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); }; show(); }
 }
+// Inches and mm history. A conversion is kept when a new one is started, or when the screen is left.
+if (!S.conv) S.conv = [];
+function keepConv() {
+  if (S.mode !== 'job' || !S.job.open || S.job.on !== 'conv') return; const J = JM(), id = J.fields[0][0], s = jIn()[id], n = parse(s || ''); if (n === null || (S.conv[0] && S.conv[0].s === s && S.conv[0].id === id)) return;
+  S.conv = [{ id, s, r: J.run({ [id]: n }).say, at: Date.now() }, ...S.conv].slice(0, 200);
+}
+function convHist() {
+  let last = ''; return `<h2>History</h2>` + (S.conv.length ? S.conv.map((x, i) => { const n = dayName(x.at), h = n === last ? '' : `<p style="margin:12px 0 0;color:var(--soft)">${n}</p>`; last = n; return h + `<button class="pb" data-c="${i}"><span>${x.s} ${x.id === 'i' ? 'in.' : 'mm'}</span><b>${x.r}</b></button>`; }).join('') + '<p style="color:var(--soft)">Tap one to bring it back.</p><button class="b" id="wipe">Erase all history</button>' : '<p style="color:var(--soft)">Press Next, or start a new number, and the last one is saved here.</p>');
+}
+function convTaps() {
+  $('steps').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const x = S.conv[+b.dataset.c]; keepConv(); S.job.m.conv = x.id === 'i' ? 0 : 1; jIn()[x.id] = x.s; fresh = true; draw(); scrollTo(0, 0); });
+  if ($('wipe')) $('wipe').onclick = () => { const t = 'Tap again to erase everything'; if ($('wipe').textContent !== t) { $('wipe').textContent = t; return; } S.conv = []; jIn()[JM().fields[0][0]] = ''; fresh = true; draw(); };
+}
 function drawJob() {
   const j = S.job, J = JM(), v = jIn(), modes = J.alt ? [JB(), ...J.alt] : []; $('ask').textContent = J.about; $('job').textContent = j.on === 'hex' && j.n && j.n !== 6 ? TR.SIDES[j.n] : J.name;
   if (!j.open) {
@@ -283,14 +296,15 @@ function drawJob() {
   }
   $('pic').innerHTML = (J.ref ? `<div class="refo"><b>For reference only</b>${J.ref}</div>` : '') + (modes.length ? `<div id="how" class="seg m">${modes.map((x, i) => `<button data-m="${i}" aria-pressed="${i === (j.m[j.on] || 0)}">${x.mode}</button>`).join('')}</div>` : '') + (J.sfm ? `<div id="by" class="seg m">${['RPM', 'SFM'].map((x, i) => `<button data-by="${i}" aria-pressed="${i === (j.sfm ? 1 : 0)}">${x}</button>`).join('')}</div>` : '') + `<div id="in"${J.fields.length > 3 ? ' class="two"' : ''}>` + J.fields.map(([k, n, , a]) => `<button class="fl${j.f[j.on] === k ? ' on' : ''}" data-f="${k}">${n}<b>${v[k] || '_'}${a && v[k] ? '°' : ''}</b></button>`).join('') + '</div>' + (J.picks ? `<div id="pc"${J.picks[2] && !J.picks[4] ? ' class="wide"' : ''}>${J.picks[1].map((p, i) => `<button data-q="${p}" aria-pressed="${v[J.picks[0]] === p}">${J.picks[2] ? J.picks[2][i] + (J.subs ? `<small>${J.subs[i]}</small>` : '') : p + '°'}</button>`).join('')}</div>` : '') + (j.on === 'hex' ? `<button id="more" aria-expanded="${!!j.more}">${j.more ? 'Hide other shapes' : j.n === 6 || !j.n ? 'Other shapes: square, octagon and more' : 'Shape: ' + TR.SIDES[j.n].toLowerCase() + '. Change it'}</button>` + (j.more ? `<div id="pc" class="wide">${Object.entries(TR.SIDES).map(([n, t]) => `<button data-n="${n}" aria-pressed="${+n === (j.n || 6)}">${t}</button>`).join('')}</div>` : '') : '');
   if ($('more')) $('more').onclick = () => { j.more = !j.more; draw(); }; $('pic').querySelectorAll('[data-n]').forEach(b => b.onclick = () => { j.n = +b.dataset.n; j.more = false; fresh = true; draw(); });
-  $('pic').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { j.m[j.on] = +b.dataset.m; fresh = true; draw(); });
+  $('pic').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { keepConv(); j.m[j.on] = +b.dataset.m; fresh = true; draw(); });
   $('pic').querySelectorAll('[data-by]').forEach(b => b.onclick = () => { j.sfm = +b.dataset.by; fresh = true; draw(); });
   $('pic').querySelectorAll('[data-q]').forEach(b => b.onclick = () => { v[J.picks[0]] = b.dataset.q; j.f[j.on] = J.fields[0][0]; fresh = true; draw(); });
   $('pic').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { j.f[j.on] = b.dataset.f; fresh = true; draw(); });
   const k = {}, bad = J.fields.find(([q, , , a]) => (k[q] = parse(v[q], a)) === null), pk = J.picks && (k[J.picks[0]] = k[J.picks[0]] ?? v[J.picks[0]]), r = bad ? { err: `Fill in this one: ${bad[1]}` } : J.run(k);
-  if (r.err) { $('say').textContent = r.err; $('steps').innerHTML = ''; return; }
+  if (r.err) { $('say').textContent = j.on === 'conv' ? 'Type a number to convert it.' : r.err; $('steps').innerHTML = j.on === 'conv' ? convHist() : ''; if (j.on === 'conv') convTaps(); return; }
   $('say').innerHTML = r.pts ? `Every hole is listed below, counterclockwise from hole 1.` : r.out.map((o, i) => i ? `<p>${o[0]}: ${o[1]}</p>` : `${o[0]}<b${r.bad ? ' class="bad"' : ''}>${o[1]}</b>`).join('');
   $('steps').innerHTML = (r.pts ? `<h2>Hole positions</h2><table><tr><th>Hole</th><th>Angle</th><th>X</th><th>Y</th></tr>${r.pts.map((p, i) => `<tr><td>${i + 1}</td><td>${f(p[0])}°</td><td>${(Math.abs(p[1]) < 5e-5 ? 0 : p[1]).toFixed(4)}</td><td>${(Math.abs(p[2]) < 5e-5 ? 0 : p[2]).toFixed(4)}</td></tr>`).join('')}</table>` : r.corners ? `<h2>Corner positions</h2><table><tr><th>Corner</th><th>X</th><th>Y</th></tr>${r.corners.map((p, i) => `<tr><td>${i + 1}</td>${p.map(q => `<td>${(Math.abs(q) < 5e-5 ? 0 : q).toFixed(4)}</td>`).join('')}</tr>`).join('')}</table><p style="color:var(--soft);margin:8px 0">${r.note || 'Zero is the center of the hex, with flats at the top and bottom. If you want corners at the top and bottom, swap X and Y.'}</p>` : '') + `<h2>How it got there</h2><div class="st"><ol>${r.lines.map(l => `<li>${l}</li>`).join('')}</ol><p>${r.why}</p></div>` + (r.more || '');
+  if (j.on === 'conv') { $('steps').insertAdjacentHTML('afterbegin', convHist()); convTaps(); }
   if (r.pts) $('fig').innerHTML = bolt(r, k); else if (r.holes) $('fig').innerHTML = twoHoles(r.holes); else if (r.keyway) $('fig').innerHTML = keyPic(r.keyway); else if (r.thin && r.thin.thin) $('fig').innerHTML = thinPic(r.thin); else if (r.zone) $('fig').innerHTML = zone(r.zone); else if (r.tri) $('fig').innerHTML = jobTri(j.on, k, r);
 }
 const CARD = {
@@ -430,7 +444,7 @@ function press(k) {
     if (k === 'Clear all') s = ''; else if (k === 'Back') s = fresh ? '' : s.slice(0, -1); else s = (fresh ? '' : s) + k;
     if (s.length > 12) return; fresh = false; c.in[on] = s; return draw(); }
   if (S.mode === 'home' || S.mode === 'fix' || S.mode === 'ref' || S.mode === 'calc' || (S.mode === 'job' && !S.job.open)) return;
-  if (fresh || k === 'Clear all') keepTri();
+  if (fresh || k === 'Clear all') keepTri(); if (fresh || k === 'Clear all' || k === 'Next') keepConv();
   const job = S.mode === 'job', c = cur(), box = job ? jIn() : c.in, id = job ? S.job.f[S.job.on] : c.on;
   if (k === 'Next') { const l = job ? JM().fields.map(x => x[0]) : Object.keys(SH[S.mode].ch), n = l[(l.indexOf(id) + 1) % l.length]; if (job) S.job.f[S.job.on] = n; else c.on = n; fresh = true; return draw(); }
   if (k === 'Clear all') { if (job) JM().fields.forEach(x => box[x[0]] = ''); else { c.in = {}; c.ord = []; S.alt = false; } fresh = true; return draw(); }
@@ -443,10 +457,10 @@ addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || e.t
   const k = /^[\d.\/\-]$/.test(e.key) ? e.key : S.mode === 'card' && S.card.on === 'drill' && /^[a-z]$/i.test(e.key) ? e.key.toUpperCase() : { Backspace: 'Back', Enter: 'Next' }[e.key]; if (!k || (e.key === 'Enter' && e.target.closest('button'))) return; e.preventDefault(); press(k); });
 // Lets the phone's own back button go up one step instead of closing the app
 var held = false; function keepBack(on) { try { if (on && !held) { history.pushState({}, ''); held = true; } else if (!on && held) { held = false; history.back(); } } catch { } }
-const go = m => { keepTri(); triOpen = false; S.mode = m; fresh = true; draw(); scrollTo(0, 0); };
+const go = m => { keepTri(); keepConv(); triOpen = false; S.mode = m; fresh = true; draw(); scrollTo(0, 0); };
 ['right', 'any'].forEach(m => $('m-' + m).onclick = () => { S.tri = m; go(m); });
 // One step up: from a job to the list, and from a list to Home
-const up = () => { keepTri(); codeMsg = ''; if (S.mode === 'code' && !codeOk) S.mode = 'home'; else if (S.mode === 'code' && S.code.edit !== null) S.code.edit = null; else if (S.mode === 'code' && S.code.ans.length) { S.code.ans.pop(); S.code.buf = ''; } else if (triOpen) triOpen = false; else if (S.mode === 'job' && S.job.open) { S.job.open = false; if (S.job.from) { S.mode = S.job.from; S.job.from = null; } } else if (S.mode === 'ref' && S.ref.sym !== null) S.ref.sym = null; else if (S.mode === 'ref' && S.ref.on) { S.ref.on = null; if (S.ref.from) { S.mode = S.ref.from; S.ref.from = null; } } else if (S.mode === 'fix' && S.fix.i !== null) S.fix.i = null; else if (S.mode === 'calc' && S.calc.hist) S.calc.hist = false; else S.mode = 'home'; fresh = true; draw(); scrollTo(0, 0); };
+const up = () => { keepTri(); keepConv(); codeMsg = ''; if (S.mode === 'code' && !codeOk) S.mode = 'home'; else if (S.mode === 'code' && S.code.edit !== null) S.code.edit = null; else if (S.mode === 'code' && S.code.ans.length) { S.code.ans.pop(); S.code.buf = ''; } else if (triOpen) triOpen = false; else if (S.mode === 'job' && S.job.open) { S.job.open = false; if (S.job.from) { S.mode = S.job.from; S.job.from = null; } } else if (S.mode === 'ref' && S.ref.sym !== null) S.ref.sym = null; else if (S.mode === 'ref' && S.ref.on) { S.ref.on = null; if (S.ref.from) { S.mode = S.ref.from; S.ref.from = null; } } else if (S.mode === 'fix' && S.fix.i !== null) S.fix.i = null; else if (S.mode === 'calc' && S.calc.hist) S.calc.hist = false; else S.mode = 'home'; fresh = true; draw(); scrollTo(0, 0); };
 $('th').onclick = () => { keepTri(); triOpen = true; draw(); scrollTo(0, 0); }; document.addEventListener('visibilitychange', () => { if (document.hidden) keepTri(); });
 $('back').onclick = up; addEventListener('popstate', () => { if (held) { held = false; up(); } });
 S.mode = 'home';

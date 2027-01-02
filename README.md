@@ -21,6 +21,7 @@ Designed by Ricardo Pimentel, a working machinist. **Vibe coded** with Claude.
 - Switches metric threads between millimeters and inches
 - Gives outside metric thread sizes for lathe work, classes 6g and 4g6g
 - Works out percent of thread for cutting and forming taps
+- Inches and mm, both ways, with a history
 - Code maker: asks one question at a time, like a Mazatrol control, and writes short G-code for a Mazak (EIA) or a Fanuc (first version, still being tested)
 - Pilot drill size, and a check of the drill you already have
 - Safe first numbers for a carbide end mill, by metal (for reference only)
