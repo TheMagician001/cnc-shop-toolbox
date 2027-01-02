@@ -23,9 +23,9 @@ const lotOf = r => { const from = r ? SHOP[r - 1][0] + 1 : 2, to = SHOP[r][0]; r
 const shop = k => {
   if (!(k.n >= 2) || k.n % 1) return { err: 'Enter how many parts are in the lot, 2 or more.' };
   const r = SHOP.findIndex(x => k.n <= x[0]), [, L, n, ac, re] = SHOP[r], p = plan(LET.indexOf(L), '2.5'), pn = N[p.k], same = pn === n && p.ac === ac;
-  return { out: [['Check', `${big(n)} parts`], ['The chart accepts', `${ac} bad`], ['The chart rejects at', `${re} bad`], ['If you find a bad one', 'check that feature on every part']],
+  return { out: [['Check', `${big(n)} parts`], ['Lot passes with', ac ? `${ac} bad or fewer` : '0 bad'], [`At ${re} bad or more`, 'check that feature on the whole lot']],
     lines: [`Lots of ${lotOf(r)} are code letter ${L}`, `Letter ${L} means check ${big(n)}`, `At AQL 2.5: accept on ${ac}, reject on ${re}`, ...(same ? [] : [`The full 105E table is different here. It has an arrow that sends you to letter ${LET[p.k]}: check ${pn >= k.n ? `all ${big(k.n)}` : big(pn)}, accept on ${p.ac}`])],
-    why: 'This is the shop chart: MIL-STD-105E, single sampling, level II, AQL 2.5, normal inspection. Take the parts at random from the whole lot, not all from one end of the run. Checking every part after you find a bad one goes further than the chart does. The chart only decides if the lot passes, but a full check finds the other bad parts. You only have to recheck the feature that was bad, not the whole part.',
+    why: 'This is the shop chart: MIL-STD-105E, single sampling, level II, AQL 2.5, normal inspection. Take the parts at random from the whole lot, not all from one end of the run. When you reach the reject number, the sample has told you the lot has a problem, so you stop sampling and check every part in it for that feature. That is how you sort the good ones from the bad ones. If you find fewer than that, the lot passes, but the bad parts you found still get pulled.',
     more: `<h2>The whole chart</h2><table><tr><th>Lot</th><th>Check</th><th>Accept</th><th>Reject</th></tr>${SHOP.map((x, i) => `<tr${i === r ? ' class="row on"' : ''}><td>${lotOf(i)}</td><td>${big(x[2])}</td><td>${x[3]}</td><td>${x[4]}</td></tr>`).join('')}</table>` };
 };
 const big = n => n.toLocaleString('en-US');
