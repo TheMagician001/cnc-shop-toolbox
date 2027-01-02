@@ -1,6 +1,6 @@
 // Drill sizes for fluteless (thread forming) taps.
-// Copied by hand from the Engineers Black Book, USA edition, page 34.
-// The book lists inch taps by size under UNC and UNF; threads per inch come from Table 3.
+// Copied by hand from Ricardo's shop reference.
+// It lists inch taps by size under UNC and UNF; threads per inch come from Table 3.
 (function (root) {
 const DR = root.DR;
 const INCH = `1-64 52|2-56 48|3-48 43|4-40 39|5-40 33|6-32 1/8|8-32 25|10-24 18|12-24 9|1/4-20 1|5/16-18 L|3/8-16 S|0-80 54|1-72 51|2-64 47|3-56 43|4-48 37|5-44 33|6-40 1/8|8-36 25|10-32 16|12-28 7|1/4-28 A|5/16-24 M|3/8-24 T`

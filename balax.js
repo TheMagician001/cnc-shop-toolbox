@@ -1,4 +1,4 @@
-// Balax charts. Copied by hand from Ricardo's shop pages:
+// Balax charts. Copied by hand from Ricardo's shop papers:
 //   "Balax ThredShaver Cutting Tap Drill Sizes" (2B and 3B only; the UNJ column is left out)
 //   "Hole Sizes for Balax Thredfloer Cold Forming Taps" (inch, and metric for 6H; 4H and STI are left out)
 (function (root) {

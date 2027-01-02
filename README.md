@@ -50,15 +50,15 @@ Open the app's web link in the phone's browser, open the browser menu and pick *
 | `index.html` | The page, its styling and its buttons |
 | `trig.js` | The triangle math and the shop jobs |
 | `threads.js` | Smallest and largest hole for each thread, from Table 3 |
-| `forming.js` | Drill sizes for forming taps, from the Engineers Black Book |
+| `forming.js` | Drill sizes for forming taps |
 | `metric.js` | Smallest and largest hole for each metric thread, from Table 12 |
 | `outside.js` | Outside metric thread sizes, from Table 13 |
 | `balax.js` | Drills for cutting and forming taps, from the Balax charts |
 | `fixes.js` | The Troubleshooting list: problems and what to check |
-| `inserts.js` | Insert codes, from the Engineers Black Book |
+| `inserts.js` | Insert codes |
 | `holders.js` | Lathe toolholder codes. Finished but hidden: change `SHOW` to `true` to turn it on |
 | `symbols.js` | Print symbols and what they mean |
-| `charts.js` | Drill speeds, keyways, cap screws, surface finish and hardness, from the Engineers Black Book |
+| `charts.js` | Drill speeds, keyways, cap screws, surface finish and hardness |
 | `sampling.js` | Sampling plans: the shop chart, and a general version based on MIL-STD-105E. For reference only |
 | `calc.js` | The scientific calculator |
 | `drills.js` | Drill and tap sizes, copied from my Starrett card |

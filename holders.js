@@ -1,4 +1,4 @@
-// Lathe toolholder codes, copied from the Engineers Black Book, USA Edition, pages 134, 135, 142, 143 and 144.
+// Lathe toolholder codes, copied by hand from Ricardo's shop reference.
 // Finished but hidden. Change SHOW to true to put it on the Home page. To look at it before then, add ?holders to the web address.
 (function (root) {
 const SHOW = false;
@@ -12,14 +12,14 @@ const SHANK = obj('05=5/16 x 5/16|06=3/8 x 3/8|08=1/2 x 1/2|10=5/8 x 5/8|12=3/4 
 const LIN = obj('A=4|B=4-1/2|C=5|D=6|E=7|F=8|G=10|H=12'), LMM = obj('A=32|C=50|D=60|E=70|F=80|H=100|K=125|M=150|P=170|R=200|S=250|T=300');
 const BIN = obj('J=4-1/2|K=5|L=5-1/2|M=6|N=6-1/2|P=6-3/4|Q=7|R=8|S=10|T=12|U=14|V=16'), BMM = obj('J=110|K=125|L=140|M=150|N=160|P=170|Q=180|R=200|S=250|T=300|U=350|V=400');
 const TMM = obj('D=60|F=80|H=100|K=125|L=140|M=150|P=170|R=200|S=250|T=300|U=350|V=400'), TIC = obj('06=3.97|08=4.76|11=6.35|16=9.525|22=12.70|27=15.875');
-const HAND = { R: 'Right hand', L: 'Left hand', N: 'Neutral' }, W66 = 'The book prints this one as 1/2 high, which does not fit. In this group the first digit is the width in eighths and the second is the height in quarters, and that makes 66 come out 1-1/2 high. Measure the shank.';
+const HAND = { R: 'Right hand', L: 'Left hand', N: 'Neutral' }, W66 = 'This one is listed as 1/2 high, which does not fit. In this group the first digit is the width in eighths and the second is the height in quarters, and that makes 66 come out 1-1/2 high. Measure the shank.';
 const ic = '(1\\.2|1\\.5|1\\.8|2\\.5|[234568])';
 function decode(raw) {
   const s = String(raw || '').toUpperCase().replace(/[–—]/g, '-').replace(/[\s/]/g, ''); if (!s) return { empty: 1 };
-  const rows = [], add = (code, name, val, why, x) => rows.push({ code, name, val: val || 'Not in the book', bad: !val, why, ...x }); let m;
+  const rows = [], add = (code, name, val, why, x) => rows.push({ code, name, val: val || 'Not on the chart', bad: !val, why, ...x }); let m;
   const mid = (c, sh, ap, re, h, T) => { add(c, 'Clamping', CLAMP[c], 'How the insert is held in the pocket.'); add(sh, 'Insert shape', SHAPE[sh], 'The insert has to start with this same letter.', { pic: SHAPE[sh] && ['shape', sh] }); add(ap, 'Approach angle', T[ap], 'The angle between the cutting edge and the way the tool feeds.'); add(re, 'Insert relief', RELIEF[re], 'The second letter of the insert has to match this one.'); add(h, 'Hand', HAND[h], T === BORE ? 'Which hand the bar is made for.' : 'Right hand cuts toward the chuck. Left hand cuts away from it. Neutral goes both ways.'); };
   const small = v => add(v, 'Insert size', `${IC[v]} in. inscribed circle (${ICD[v]})`, 'The first number on an inch insert has to match this one.'), edge = (v, sh) => { const i = LEN[sh] ? LEN[sh].indexOf(v) : -1; add(v, 'Insert size', `${+v} mm edge${i >= 0 ? `, the ${IC[COL[i]]} in. size` : ''}`, 'The first two digits on a metric insert have to match this one.'); };
-  const own = r => { if (r) add(r, 'Maker\'s own code', 'See their catalog', 'The book leaves this part to the maker.'); }, end = (head) => ({ rows, done: 1, head });
+  const own = r => { if (r) add(r, 'Maker\'s own code', 'See their catalog', 'This part is up to the maker.'); }, end = (head) => ({ rows, done: 1, head });
   const core = '([CMPSW])([A-Z])([A-Z])([A-Z])([RLN])-?';
   if ((m = new RegExp('^([ACES])(\\d\\d)([A-Z])-?' + core + '(?:' + ic + '(?!\\d)|(\\d\\d))-?(.*)$').exec(s))) {
     const big = !!m[9]; add(m[1], 'Bar', BAR[m[1]], 'What the shank is made of. Carbide bends less, so it can hang out farther.'); add(m[2], 'Bar diameter', big ? DIA[m[2]] && DIA[m[2]] + ' in.' : +m[2] + ' mm', 'The hole you bore has to be bigger than the bar.'); add(m[3], 'Length', big ? BIN[m[3]] && BIN[m[3]] + ' in.' : BMM[m[3]] && BMM[m[3]] + ' mm', 'Overall length of the bar.');

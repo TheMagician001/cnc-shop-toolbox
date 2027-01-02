@@ -1,7 +1,7 @@
 // Limits for outside metric threads, in millimeters, classes 6g and 4g6g.
-// Copied by hand from Ricardo's paper: Table 13, External Metric Thread, M Profile, ANSI/ASME B1.13M, pages 1771 to 1774.
+// Copied by hand from Ricardo's paper: Table 13, External Metric Thread, M Profile, ANSI/ASME B1.13M.
 // Each row: thread | allowance | major max, min | pitch max | 6g pitch min, 4g6g pitch min | minor max | 6g root min, 4g6g root min
-// '-' means the page has no 4g6g row for that thread. '?' means the page looks misprinted, so the number is left out (see NOTE).
+// '-' means the table has no 4g6g row for that thread. '?' means the table looks misprinted, so the number is left out (see NOTE).
 (function (root) {
 const ROWS = `1.6x0.35 .019 1.581 1.496 1.354 1.291 1.314 1.202 1.075 1.098
 2x0.4 .019 1.981 1.886 1.721 1.654 1.679 1.548 1.408 1.433
@@ -84,7 +84,7 @@ const ROWS = `1.6x0.35 .019 1.581 1.496 1.354 1.291 1.314 1.202 1.075 1.098
 190x3 .048 189.952 189.577 188.003 187.753 187.843 186.704 185.905 185.995
 200x3 .048 199.952 199.577 198.003 197.753 197.843 196.704 195.905 195.995`
   .split('\n').map(r => { const [t, es, max, min, pmax, p6, p4, d1, r6, r4] = r.split(' '); return { t: 'M' + t, es, max, min, pmax, p: { '6g': p6, '4g6g': p4 }, d1, r: { '6g': r6, '4g6g': r4 } }; });
-// Where the page looks misprinted. Each note says what the page prints and what this uses instead.
+// Where the table looks misprinted. Each note says what the table prints and what this uses instead.
 const NOTE = {
   'M24x3 4g6g': 'Table 13 looks misprinted. Its 4g6g row says smallest OD 23.557 mm, but the 6g row says 23.577, and those should match. This uses 23.577.',
   'M27x2 4g6g': 'Table 13 looks misprinted. Its 4g6g row says largest OD 29.962 mm, which is bigger than the screw. This uses 26.962 from the 6g row.',

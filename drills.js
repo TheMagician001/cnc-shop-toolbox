@@ -33,13 +33,13 @@ function drill(s) {
 const drillName = n => n === '1/4' ? '1/4 or E' : n === '1in' ? '1 inch' : /^\d+$/.test(n) ? '#' + n : n;
 const around = v => [[...DRILLS].reverse().find(r => r.v < v - 1e-9), DRILLS.find(r => r.v > v + 1e-9)];
 const major = t => { const h = /^(.+)-(\d+)-1\/2$/.exec(t); if (h && +h[2] < 12 && +h[2] > 3) return { tpi: +h[2] + .5, dia: frac(h[1]) }; const m = /^(.+)-(\d+)$/.exec(t); return { tpi: +m[2], dia: /^\d+$/.test(m[1]) && !((m[1] === '1' || m[1] === '2') && +m[2] < 40) ? .06 + .013 * m[1] : frac(m[1]) }; };
-// Percent of full thread, from the Engineers Black Book (USA edition), page 22. "form" is a fluteless tap.
+// Percent of full thread. "form" is a fluteless tap.
 // Inch: drill = major - k * percent / threads per inch. Metric: drill = major - percent * pitch / k.
 const KI = { cut: .0130, form: .0068 }, KM = { cut: 76.98, form: 147.06 };
 const size = (on, t) => { if (on === 'inch') { const m = major(t); return { D: m.dia, n: m.tpi }; } const m = /^M(.+)x(.+)$/.exec(t); return { D: +m[1], n: +m[2] }; };
 const pct = (on, how, t, dr) => { const { D, n } = size(on, t); return on === 'inch' ? (D - dr) * n / KI[how] : (D - dr) * KM[how] / n; };
 const want = (on, how, t, p) => { const { D, n } = size(on, t); return on === 'inch' ? D - KI[how] * p / n : D - p * n / KM[how]; };
-// Closest drill on the card. A tie goes to the bigger drill, as the book does for a 1/4-20 forming tap (#1).
+// Closest drill on the card. A tie goes to the bigger drill, as the chart does for a 1/4-20 forming tap (#1).
 const closest = v => DRILLS.reduce((b, r) => Math.abs(r.v - v) <= Math.abs(b.v - v) + 1e-9 ? r : b);
 root.DR = { KI, KM, size, pct, want, closest,  DRILLS, INCH, METRIC, PIPE, LISTS, thread, drill, drillName, around, major, frac };
 if (typeof module === 'object') module.exports = root.DR;
