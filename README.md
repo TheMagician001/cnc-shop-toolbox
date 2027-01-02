@@ -21,6 +21,8 @@ Designed by Ricardo Pimentel, a working machinist. **Vibe coded** with Claude.
 - Switches metric threads between millimeters and inches
 - Gives outside metric thread sizes for lathe work, classes 6g and 4g6g
 - Works out percent of thread for cutting and forming taps
+- Corrects the feed for chip thinning when the stepover is light
+- Feed for an inch or metric tap
 - Starting speed and feed for HSS drills, by material
 - Key size, slot width and milling depth for a keyway, inch and metric
 - Squares, pentagons, octagons and more, inside the Hex job
@@ -60,6 +62,7 @@ Open the app's web link in the phone's browser, open the browser menu and pick *
 | `symbols.js` | Print symbols and what they mean |
 | `charts.js` | Drill speeds, keyways, cap screws, surface finish and hardness |
 | `sampling.js` | Sampling plans: a level II, AQL 2.5 chart, and a general version based on MIL-STD-105E. For reference only |
+| `feeds.js` | Chip thinning and tap feed |
 | `calc.js` | The scientific calculator |
 | `drills.js` | Drill and tap sizes, copied from my Starrett card |
 | `sw.js` | Saves a copy on the phone so it works with no signal |
