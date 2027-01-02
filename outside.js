@@ -1,5 +1,5 @@
 // Limits for outside metric threads, in millimeters, classes 6g and 4g6g.
-// Copied by hand from Ricardo's paper: Table 13, External Metric Thread, M Profile, ANSI/ASME B1.13M.
+// Copied by hand from a shop reference: External Metric Thread, M Profile, ANSI/ASME B1.13M.
 // Each row: thread | allowance | major max, min | pitch max | 6g pitch min, 4g6g pitch min | minor max | 6g root min, 4g6g root min
 // '-' means the table has no 4g6g row for that thread. '?' means the table looks misprinted, so the number is left out (see NOTE).
 (function (root) {
@@ -86,11 +86,11 @@ const ROWS = `1.6x0.35 .019 1.581 1.496 1.354 1.291 1.314 1.202 1.075 1.098
   .split('\n').map(r => { const [t, es, max, min, pmax, p6, p4, d1, r6, r4] = r.split(' '); return { t: 'M' + t, es, max, min, pmax, p: { '6g': p6, '4g6g': p4 }, d1, r: { '6g': r6, '4g6g': r4 } }; });
 // Where the table looks misprinted. Each note says what the table prints and what this uses instead.
 const NOTE = {
-  'M24x3 4g6g': 'Table 13 looks misprinted. Its 4g6g row says smallest OD 23.557 mm, but the 6g row says 23.577, and those should match. This uses 23.577.',
-  'M27x2 4g6g': 'Table 13 looks misprinted. Its 4g6g row says largest OD 29.962 mm, which is bigger than the screw. This uses 26.962 from the 6g row.',
-  'M80x1.5 4g6g': 'Table 13 looks misprinted. Its 4g6g row says largest flat root 78.334 mm, but the 6g row says 78.344, and those should match. This uses 78.344.',
-  'M35x1.5 6g': 'Table 13 looks misprinted. It says smallest root 33.920 mm, which is bigger than the largest root. That number is left out.',
-  'M130x2 4g6g': 'Table 13 looks misprinted. This row prints the sizes for M140x2, so it is left out. Do not cut this one from the app.'
+  'M24x3 4g6g': 'The chart looks misprinted. Its 4g6g row says smallest OD 23.557 mm, but the 6g row says 23.577, and those should match. This uses 23.577.',
+  'M27x2 4g6g': 'The chart looks misprinted. Its 4g6g row says largest OD 29.962 mm, which is bigger than the screw. This uses 26.962 from the 6g row.',
+  'M80x1.5 4g6g': 'The chart looks misprinted. Its 4g6g row says largest flat root 78.334 mm, but the 6g row says 78.344, and those should match. This uses 78.344.',
+  'M35x1.5 6g': 'The chart looks misprinted. It says smallest root 33.920 mm, which is bigger than the largest root. That number is left out.',
+  'M130x2 4g6g': 'The chart looks misprinted. This row prints the sizes for M140x2, so it is left out. Do not cut this one from the app.'
 };
 root.OT = { ROWS, NOTE, find: t => ROWS.find(r => r.t === t) || null };
 if (typeof module === 'object') module.exports = root.OT;

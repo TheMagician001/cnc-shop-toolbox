@@ -32,8 +32,8 @@ JOBS.tapf = { sfm, slow: '20', dia: k => k.d, dbox: ['d', 'Tap diameter (in.)', 
   alt: [{ mode: 'Metric tap', dia: k => k.D / 25.4, dbox: ['D', 'Tap diameter (mm)', '6'], about: 'The feed has to match the thread exactly. The pitch is the second number, like the 1 in M6 x 1.', fields: [['P', 'Pitch (mm)', '1'], ['r', 'Spindle speed (RPM)', '500']],
     run: k => { if (!(k.P > 0)) return { err: 'Enter the pitch.' }; if (!(k.r > 0)) return { err: 'Enter the RPM.' }; const v = k.P / 25.4, M = k.P * k.r; return { out: [['Table feed', f(M / 25.4) + ' in./min'], ['Feed per rev, FR', g(v, 6) + ' in.'], ['In metric', `${f(M)} mm/min, ${f(k.P)} mm per rev`]], lines: [`One turn is one thread: ${f(k.P)} mm`, `In inches: ${f(k.P)} ÷ 25.4 = ${g(v, 6)}`, `One minute: ${f(k.P)} × ${f(k.r)} ÷ 25.4 = ${f(M / 25.4)} in.`], why: TAPWHY }; } }] };
 // Safe start: first numbers for a carbide end mill. Two end mill makers' general charts, read on January 2, 2027:
-//   H  Harvey Tool, General Machining Guidelines: lowest SFM, highest SFM, then chip per tooth at each size in SIZE
-//   G  6G Tools, General Purpose Uncoated Carbide: SFM, then chip per tooth at the same sizes
+//   H  one maker's general guidelines: lowest SFM, highest SFM, then chip per tooth at each size in SIZE
+//   G  another maker's uncoated carbide chart: SFM, then chip per tooth at the same sizes
 // The speed is the lowest either one lists. The chip is the smaller of the two, but never less than half of the bigger one, because a chip that is too thin rubs.
 const SIZE = [.125, .1875, .25, .375, .5, .625, .75, 1], SZ = ['1/8', '3/16', '1/4', '3/8', '1/2', '5/8', '3/4', '1'];
 const MILL = [

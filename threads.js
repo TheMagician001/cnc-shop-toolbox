@@ -1,8 +1,8 @@
 // Smallest and largest hole (internal minor diameter) for unified threads.
-// Copied by hand from Ricardo's paper: Table 3, Standard Series and Selected Combinations, Unified Screw Threads.
-// thread series | 2B min max | 3B min max. A dash means that row has not been sent yet; an x means Table 3 lists no such class.
-// Table 3 also lists class 1B for some threads, with the same hole sizes as 2B.
-// Left out: the paper prints 3/4-24 UNS twice. The second row (.710 .719) fits 3/4-27; Ricardo chose to leave it out.
+// Copied by hand from a shop reference: Standard Series and Selected Combinations, Unified Screw Threads.
+// thread series | 2B min max | 3B min max. A dash means that row has not been sent yet; an x means the chart lists no such class.
+// The chart also lists class 1B for some threads, with the same hole sizes as 2B.
+// Left out: the paper prints 3/4-24 UNS twice. The second row (.710 .719) fits 3/4-27; left out on purpose.
 (function (root) {
 const ROWS = `
 0-80 UNF|.0465 .0514|.0465 .0514
@@ -296,7 +296,7 @@ function check(lim, drills, v) {
   const lo = +lim.lo, hi = +lim.hi, mid = (lo + hi) / 2, fits = drills.filter(r => r.v >= lo - 1e-9 && r.v <= hi + 1e-9), best = fits.length ? fits.reduce((a, r) => Math.abs(r.v - mid) < Math.abs(a.v - mid) - 1e-9 ? r : a) : null, pos = (v - lo) / (hi - lo);
   return { lo, hi, mid, fits, best, pos, state: pos < -1e-9 ? 'small' : pos > 1 + 1e-9 ? 'big' : pos > .8 ? 'high' : pos < .1 ? 'low' : 'ok' };
 }
-// Threads in Table 3 that the Starrett card leaves out: use the drill closest to the middle
+// Threads that the tap drill chart leaves out: use the drill closest to the middle
 if (root.DR) ROWS.filter(r => !root.DR.INCH.some(x => x.t === r.t)).forEach(r => { const k = check(r['2B'] || r['3B'], root.DR.DRILLS, 0), b = k.best || root.DR.closest(k.mid); root.DR.INCH.push({ t: r.t, n: b.n, d: b.d, v: b.v, nocard: true, big: !k.best && k.mid > 1.5 }); });
 if (root.DR) root.DR.INCH.sort((a, b) => { const x = root.DR.major(a.t), y = root.DR.major(b.t); return x.dia - y.dia || x.tpi - y.tpi; });
 root.TH = { ROWS, find, check };

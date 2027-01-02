@@ -1,5 +1,5 @@
 // Code maker: asks one question at a time, in the order a Mazatrol control asks, then writes short code to type in by hand.
-// The rules are Ricardo's: M1 starts every unit, Mazak ends with M99, Fanuc ends with M30, Fanuc always writes the tool change and offsets,
+// The rules: M1 starts every unit, Mazak ends with M99, Fanuc ends with M30, Fanuc always writes the tool change and offsets,
 // Mazak writes tool changes only when there is more than one unit, and the tool size is always noted at the top.
 // Before any code is shown, control() below reads it line by line, the way a machine would. If it cannot, the code is not shown.
 (function (root) {
@@ -7,7 +7,7 @@ const rad = a => a * Math.PI / 180, R5 = (x, n = 4) => Math.round(x * 10 ** n) /
 // A number the way it is typed at a control: .5, 2., -.25, and 0
 const c = (x, n = 4) => { const s = R5(x, n).toFixed(n).replace(/\.?0+$/, ''); return s === '0' || s === '-0' ? '0' : /\./.test(s) ? s.replace(/^(-?)0\./, '$1.') : s + '.'; };
 const show = x => c(x).replace(/\.$/, '');
-// M codes. Ricardo gave M51, M50 and M81. The ones still missing are left out of the menus until he reads them off the machine.
+// M codes. The ones still missing are left out of the menus until they are read off the machine.
 const MACH = { maz: { name: 'MAZATROL EIA', cool: { flood: 'M8', thru: 'M51' }, air: { thru: 'M50' } }, fan: { name: 'FANUC', cool: { flood: 'M8', thru: 'M81' }, air: {} } };
 const ZERO = { ctr: 'CENTER', lf: 'LEFT FRONT CORNER', lb: 'LEFT BACK CORNER', rf: 'RIGHT FRONT CORNER', rb: 'RIGHT BACK CORNER' };
 const KIND = { drill: 'DRILL', tap: 'TAP', ptap: 'PECK TAP', ctr: 'LINE CTR', lft: 'LINE LFT', rgt: 'LINE RGT', face: 'FACE MILL', circ: 'CIRC MIL', ball: 'ANGLE, BALL MILL', button: 'ANGLE, BUTTON CUTTER', square: 'ANGLE, SQUARE END MILL' };
@@ -29,7 +29,7 @@ function* flow() {
   for (let i = 0; ; i++) {
     const u = { T: 0 }, q = n => i + '.' + n, M = MACH[g.mach];
     const fam = yield P(q('fam'), `UNIT ${i + 1}?`, [['pt', 'POINT', 'Drill, circle mill, tap'], ['ln', 'LINE', 'Center, left, right'], ['fc', 'FACE', 'Face mill'], ['an', 'ANGLE', 'Angled face in steps']]);
-    const tp = (k, n) => g.mach === 'fan' ? [k, n] : [k, n, 'Waiting on your Mazak tapping code', true];
+    const tp = (k, n) => g.mach === 'fan' ? [k, n] : [k, n, 'Not ready yet', true];
     u.k = fam === 'pt' ? yield P(q('k'), 'WHICH POINT UNIT?', [['drill', 'DRILLING'], ['circ', 'CIRC MIL', 'Round holes, bored jaws'], tp('tap', 'TAPPING'), tp('ptap', 'PECK TAPPING')]) : fam === 'ln' ? yield P(q('k'), 'WHICH LINE UNIT?', [['lft', 'LINE LFT', 'Tool on the left'], ['ctr', 'LINE CTR', 'Tool on the line'], ['rgt', 'LINE RGT', 'Tool on the right']], 'Picture yourself looking along the cut from start to end.') : fam === 'fc' ? 'face' : yield P(q('k'), 'WHICH TOOL?', [['ball', 'BALL MILL'], ['button', 'BUTTON CUTTER'], ['square', 'SQUARE END MILL']]);
     const k = u.k, tap = k === 'tap' || k === 'ptap', ang = fam === 'an';
     // Facing asks for the finished face and SRV-Z, the way a Mazatrol facing unit does. The stock top is worked out from those.

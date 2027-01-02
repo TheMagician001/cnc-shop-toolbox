@@ -1,4 +1,4 @@
-// Lathe toolholder codes, copied by hand from Ricardo's shop reference.
+// Lathe toolholder codes, copied by hand from a shop reference.
 // Finished but hidden. Change SHOW to true to put it on the Home page. To look at it before then, add ?holders to the web address.
 (function (root) {
 const SHOW = false;

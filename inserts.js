@@ -1,4 +1,4 @@
-// Carbide insert codes, copied by hand from Ricardo's shop reference.
+// Carbide insert codes, copied by hand from a shop reference.
 // IN.decode('CNMG 432', 'turn') explains each letter and number. Nothing here is guessed: a code that is not on the charts says so.
 (function (root) {
 const obj = s => Object.fromEntries(s.split('|').map(x => x.split('=')));

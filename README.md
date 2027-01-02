@@ -23,7 +23,7 @@ Designed by Ricardo Pimentel, a working machinist. **Vibe coded** with Claude.
 - Works out percent of thread for cutting and forming taps
 - Inches and mm, both ways, with a history
 - Send feedback: opens a form for bugs and ideas (needs a signal)
-- Code maker: asks one question at a time, like a Mazatrol control, and writes short G-code for a Mazak (EIA) or a Fanuc (first version, still being tested)
+- Code maker: asks one question at a time, like a conversational control, and writes short G-code (first version, still being tested)
 - Pilot drill size, and a check of the drill you already have
 - Safe first numbers for a carbide end mill, by metal (for reference only)
 - Corrects the feed for chip thinning when the stepover is light
@@ -56,11 +56,11 @@ Open the app's web link in the phone's browser, open the browser menu and pick *
 | --- | --- |
 | `index.html` | The page, its styling and its buttons |
 | `trig.js` | The triangle math and the shop jobs |
-| `threads.js` | Smallest and largest hole for each thread, from Table 3 |
+| `threads.js` | Smallest and largest hole for each thread |
 | `forming.js` | Drill sizes for forming taps |
-| `metric.js` | Smallest and largest hole for each metric thread, from Table 12 |
-| `outside.js` | Outside metric thread sizes, from Table 13 |
-| `balax.js` | Drills for cutting and forming taps, from the Balax charts |
+| `metric.js` | Smallest and largest hole for each metric thread |
+| `outside.js` | Outside metric thread sizes |
+| `tapcharts.js` | Drills for cutting and forming taps |
 | `fixes.js` | The Troubleshooting list: problems and what to check |
 | `inserts.js` | Insert codes |
 | `holders.js` | Lathe toolholder codes. Finished but hidden: change `SHOW` to `true` to turn it on |
@@ -70,7 +70,7 @@ Open the app's web link in the phone's browser, open the browser menu and pick *
 | `feeds.js` | Safe start, chip thinning and tap feed |
 | `macro.js` | Code maker |
 | `calc.js` | The scientific calculator |
-| `drills.js` | Drill and tap sizes, copied from my Starrett card |
+| `drills.js` | Drill and tap sizes |
 | `sw.js` | Saves a copy on the phone so it works with no signal |
 | `manifest.webmanifest` | The app's name and icon for the Home Screen |
 | `icon-*.png` | The app's icon in the sizes phones need |

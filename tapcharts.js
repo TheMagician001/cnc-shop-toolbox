@@ -1,6 +1,6 @@
-// Balax charts. Copied by hand from Ricardo's shop papers:
-//   "Balax ThredShaver Cutting Tap Drill Sizes" (2B and 3B only; the UNJ column is left out)
-//   "Hole Sizes for Balax Thredfloer Cold Forming Taps" (inch, and metric for 6H; 4H and STI are left out)
+// Cutting and forming tap drill charts, copied by hand from a shop reference:
+//   Cutting taps (2B and 3B only; the UNJ column is left out)
+//   Forming taps (inch, and metric for 6H; 4H and STI are left out)
 (function (root) {
 // thread, 2B drill, 3B drill
 const CUT = `2-56 #50 .070 #50 .070|4-40 #43 .089 #43 .089|6-32 #35 .110 #35 .110|8-32 #29 .136 #29 .136|10-24 #24 .152 #24 .152|10-32 #20 .161 #20 .161|1/4-20 13/64 .2031 13/64 .2031|1/4-28 5.5_mm .2165 5.5_mm .2165|5/16-18 G .261 F .257|5/16-24 I .272 I .272|3/8-16 O .316 5/16 .3125|3/8-24 Q .332 Q .332|7/16-14 U .368 U .368|7/16-20 25/64 .3906 W .386|1/2-13 27/64 .4219 27/64 .4219|1/2-20 29/64 .4531 11.4_mm .4488|5/8-11 17/32 .5312 17/32 .5312|5/8-18 14.5_mm .5709 14.5_mm .5709|3/4-10 21/32 .6562 16.5_mm .6496|3/4-16 11/16 .6875 11/16 .6875`

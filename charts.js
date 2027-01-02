@@ -1,10 +1,10 @@
-// Charts: drilling, keyways, cap screws, surface finish and hardness. Copied by hand from Ricardo's shop reference.
+// Charts: drilling, keyways, cap screws, surface finish and hardness. Copied by hand from a shop reference.
 (function (root) {
 const TR = root.TR || (typeof require !== 'undefined' ? require('./trig.js') : null), { f, JOBS } = TR;
 const rows = s => s.split('|').map(x => x.split(',')), fr = s => { const m = /^(?:(\d+)-)?(\d+)\/(\d+)$/.exec(s); return m ? +(m[1] || 0) + m[2] / m[3] : +s; };
 const z = (x, n = 4) => x.toFixed(n).replace(/^0/, '');
 // High speed steel drills: lowest and highest SFM, then the point angle where there is one for that material.
-// Speeds, feeds and the feed rule are from Norseman Drill & Tool, Drill Feeds and Speeds, read on January 2, 2027. The tool starts at the lowest speed listed.
+// Speeds, feeds and the feed rule are from a drill maker's published chart, read on January 2, 2027. The tool starts at the lowest speed listed.
 // Do not put anyone's habits in here. A number only goes in if a maker or a standard publishes it.
 // The two 4140 speeds use the maker's rule for steel: 80 SFM at 100 Brinell, less 10 for every 50 points harder. Annealed is about 200 Brinell. Prehard is 28 to 32 Rockwell C, about 271 to 301 Brinell.
 const MAT = { ms: ['Mild steel', 80, 110], mc: ['Medium carbon steel', 70, 80], as: ['Alloy, annealed', 60, 60], ap: ['Alloy, prehard', 40, 45], fg: ['Forgings', 40, 50], hs: ['Alloy, hard', 20, 30], ts: ['Tool steel', 50, 60], ss: ['Stainless steel', 30, 50, '135°'], ci: ['Soft cast iron', 75, 125, '118°, with a second 90° angle at the corners'], ch: ['Harder cast iron', 50, 100], mi: ['Malleable iron', 80, 90], al: ['Aluminum', 200, 300, '118°'], br: ['Brass or bronze', 150, 300], pl: ['Plastic', 100, 300] };
@@ -24,7 +24,7 @@ const in64 = x => { let n = Math.ceil(x * 64 - 1e-6), d = 64; while (n % 2 === 0
 const LEFT = (D, p) => [(D - p) / 2, Math.round(p * p / D / D * 100)], i4 = x => z(x, 4).replace(/0+$/, '');
 const PWHY = 'The center of a drill does not cut. It pushes the metal out of the way, and that makes half or more of the pressure. A small hole there takes most of that away. If the pilot is much wider than that center, the big drill rides on its outer corners with nothing to guide it, so it can grab, chatter and chip. ';
 const PEND = 'You only need one pilot. It goes as deep as the final hole, so peck it if it is deep for its size. Drills of 1/2 and under usually do not need one. A sharp split point drill often does not either, since its center is made to cut. Spot the hole first.';
-// Smallest clears the web by 10%. Largest is 40% of the final drill (magotan-tools.com pilot guide: 25% to 40%). Middle is a third, to the nearest 1/16.
+// Smallest clears the web by 10%. Largest is 40% of the final drill (from a pilot drill guide: 25% to 40%). Middle is a third, to the nearest 1/16.
 const PIL = D => { const lo = Math.ceil(D * .242 * 64 - 1e-6) / 64, hi = Math.floor(D * .4 * 64 + 1e-6) / 64; let mid = Math.round(D / 3 * 16) / 16; if (mid < lo - 1e-9 || mid > hi + 1e-9) mid = Math.min(hi, Math.max(lo, Math.round(D / 3 * 64) / 64)); return { lo, mid, hi: Math.max(hi, lo) }; };
 const nm = p => in64(p)[1], full = p => `${nm(p)} (${i4(p)})`;
 const PTAB = D => `<h2>Common sizes</h2><table><tr><th>Final</th><th>Smallest</th><th>Middle</th><th>Largest</th></tr>${[.5, .5625, .625, .6875, .75, .8125, .875, .9375, 1, 1.125, 1.25, 1.5, 1.75, 2].map(x => { const p = PIL(x); return `<tr${Math.abs(x - D) < 1e-4 ? ' class="row on"' : ''}><td>${nm(x)}</td><td>${nm(p.lo)}</td><td>${nm(p.mid)}</td><td>${nm(p.hi)}</td></tr>`; }).join('')}</table>`;
