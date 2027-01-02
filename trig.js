@@ -119,5 +119,19 @@ const JOBS = {
     alt: [{ mode: 'I know the corners', about: 'The biggest hex you can cut from round stock.', fields: [['c', 'Across corners', '1']],
       run: k => { if (!(k.c > 0)) return { err: 'Enter the size across corners.' }; const w = k.c * cos(30); return { out: [['Across flats', f(w)], ['Side length', f(k.c / 2)]], corners: hexAt(w), tri: { a: w / 2 * tan(30), b: w / 2, c: k.c / 2 }, lines: [`cos 30° = ${f(cos(30))}`, `${f(k.c)} × ${f(cos(30))} = ${f(w)}`, `Side: half of ${f(k.c)} = ${f(k.c / 2)}`], why: 'From the center, a line to a flat and a line to the next corner are 30° apart, and the flat is square to the first line. So the flat distance is always 0.866 of the corner distance. The hex is six equal triangles, so each side is the same length as center to corner, which is half of corner to corner.' }; } }] }
 };
-const M = { right, any, JOBS, parse, f, dms }; root.TR = M; if (typeof module !== 'undefined') module.exports = M;
+// Square, pentagon, octagon and the rest. They hide inside the Hex job, so the sizes typed there carry over.
+const SIDES = { 4: 'Square', 5: 'Pentagon', 6: 'Hex', 8: 'Octagon', 10: '10 sides', 12: '12 sides' };
+function poly(n) {
+  const h = 180 / n, odd = n % 2, C = cos(h), an = n === 8 ? 'an' : 'a', nm = SIDES[n].toLowerCase(), one = /^\d/.test(nm) ? `shape with ${nm}` : nm;
+  // d is the circle that touches the flats, D is the circle through the corners
+  const make = (d, D, lines) => ({ out: [], d, D, lines, corners: Array.from({ length: n }, (_, i) => { const a = (n % 4 === 0 ? h : odd ? 18 : 0) + 360 * i / n; return [D / 2 * cos(a), D / 2 * sin(a)]; }), tri: { a: d / 2 * tan(h), b: d / 2, c: D / 2 } });
+  const note = odd ? `Zero is the center, with a corner at the top and a flat at the bottom.` : n % 4 === 0 ? `Zero is the center, with flats at the top, bottom, left and right.` : 'Zero is the center, with flats at the top and bottom. If you want corners at the top and bottom, swap X and Y.';
+  const why = `${an === 'an' ? 'An' : 'A'} ${one} is made of ${n} equal slices, so each one is 360 ÷ ${n} = ${f(360 / n)}° wide. A line from the center to a flat splits a slice in half, and that makes a triangle with a square corner and a ${f(h)}° angle. cos ${f(h)}° is ${f(C)}, so the flats are always ${f(C)} of the corners.`;
+  const rest = r => [['Length of each side', f(r.D * sin(h))], ['Depth of each flat, from round stock', f((r.D - r.d) / 2)]], tall = r => (r.D + r.d) / 2;
+  return { name: 'Hex', tag: '', mode: odd ? 'Flat to corner' : 'I know the flats', about: odd ? 'Measure a pentagon from one flat to the corner across from it. It has no two flats across from each other.' : `Round stock needed for ${an} ${one}, or the clearance to spin one.`, fields: [['w', odd ? 'Flat to corner' : 'Across flats', '.75']],
+    run: k => { if (!(k.w > 0)) return { err: 'Enter the size.' }; const D = odd ? 2 * k.w / (1 + C) : k.w / C, r = make(D * C, D, odd ? [`cos ${f(h)}° = ${f(C)}`, `1 + ${f(C)} = ${f(1 + C)}`, `2 × ${f(k.w)} ÷ ${f(1 + C)} = ${f(D)}`] : [`cos ${f(h)}° = ${f(C)}`, `${f(k.w)} ÷ ${f(C)} = ${f(D)}`]); return { ...r, note, why: why + (odd ? ' Flat to corner is half of each circle added together, which is where the 1 comes from.' : ''), out: [[odd ? 'Round stock needed' : 'Across corners', f(D)], ...rest(r)] }; },
+    alt: [{ mode: odd ? 'Round stock' : 'I know the corners', about: `The biggest ${one} you can cut from round stock.`, fields: [['c', odd ? 'Round stock diameter' : 'Across corners', '1']],
+      run: k => { if (!(k.c > 0)) return { err: 'Enter the size.' }; const r = make(k.c * C, k.c, [`cos ${f(h)}° = ${f(C)}`, ...(odd ? [`Center to corner: ${f(k.c)} ÷ 2 = ${f(k.c / 2)}`, `Center to flat: ${f(k.c / 2)} × ${f(C)} = ${f(k.c / 2 * C)}`, `Add them: ${f(k.c / 2 * (1 + C))}`] : [`${f(k.c)} × ${f(C)} = ${f(k.c * C)}`])]); return { ...r, note, why, out: [[odd ? 'Flat to corner' : 'Across flats', f(odd ? tall(r) : r.d)], ...rest(r)] }; } }] };
+}
+const M = { right, any, JOBS, parse, f, dms, poly, SIDES }; root.TR = M; if (typeof module !== 'undefined') module.exports = M;
 })(typeof window !== 'undefined' ? window : globalThis);
