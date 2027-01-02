@@ -29,7 +29,7 @@ Designed by Ricardo Pimentel, a working machinist. **Vibe coded** with Claude.
 - Counterbore, clearance and countersink sizes for cap screws
 - Surface finish chart, and what each process usually leaves
 - Hardness conversion between Rockwell, Brinell and Vickers
-- Sampling: how many parts to check from a lot (for reference only)
+- Sampling: how many parts to check from a lot at level II and AQL 2.5, or any other AQL (for reference only)
 - Scientific calculator that shows every step, with inch and millimeter keys and a tappable history
 - Troubleshooting for common milling, drilling, tapping and boring problems
 - Finds the closest number, letter or fraction drill to a size
@@ -59,7 +59,7 @@ Open the app's web link in the phone's browser, open the browser menu and pick *
 | `holders.js` | Lathe toolholder codes. Finished but hidden: change `SHOW` to `true` to turn it on |
 | `symbols.js` | Print symbols and what they mean |
 | `charts.js` | Drill speeds, keyways, cap screws, surface finish and hardness, from the Engineers Black Book |
-| `sampling.js` | Sampling plans, general version based on MIL-STD-105E. For reference only |
+| `sampling.js` | Sampling plans: the shop chart, and a general version based on MIL-STD-105E. For reference only |
 | `calc.js` | The scientific calculator |
 | `drills.js` | Drill and tap sizes, copied from my Starrett card |
 | `sw.js` | Saves a copy on the phone so it works with no signal |
