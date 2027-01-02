@@ -32,8 +32,12 @@ function* flow() {
     const tp = (k, n) => g.mach === 'fan' ? [k, n] : [k, n, 'Waiting on your Mazak tapping code', true];
     u.k = fam === 'pt' ? yield P(q('k'), 'WHICH POINT UNIT?', [['drill', 'DRILLING'], tp('tap', 'TAPPING'), tp('ptap', 'PECK TAPPING')]) : fam === 'ln' ? yield P(q('k'), 'WHICH LINE UNIT?', [['lft', 'LINE LFT', 'Tool on the left'], ['ctr', 'LINE CTR', 'Tool on the line'], ['rgt', 'LINE RGT', 'Tool on the right']], 'Left and right are as you look along the cut.') : fam === 'fc' ? yield P(q('k'), 'WHICH FACE UNIT?', [['face', 'FACE MIL'], ['bore', 'BORE JAWS']]) : yield P(q('k'), 'WHICH TOOL?', [['ball', 'BALL MILL'], ['button', 'BUTTON CUTTER'], ['square', 'SQUARE END MILL']]);
     const k = u.k, tap = k === 'tap' || k === 'ptap', ang = fam === 'an';
-    u.z = yield N(q('z'), ang ? 'Z AT TOP OF SLOPE?' : 'Z AT TOP?', fam === 'fc' && k === 'face' ? 'The stock before you face it. Z0 is the finished top if you typed it that way.' : 'The surface this cut starts from. Type 0 if it is at Z0.');
-    u.dep = yield N(q('dep'), { drill: 'HOLE DEPTH?', tap: 'TAP DEPTH?', ptap: 'TAP DEPTH?', face: 'HOW MUCH TO TAKE OFF?', bore: 'BORE DEPTH?' }[k] || (ang ? 'SLOPE DEPTH?' : 'CUT DEPTH?'), 'From the top surface down, as a plus number.', pos('Type a depth bigger than 0.'));
+    // Facing asks for the finished face and SRV-Z, the way a Mazatrol facing unit does. The stock top is worked out from those.
+    if (k === 'face') { const fz = yield N(q('fz'), 'FINISHED FACE Z?', 'Where the face ends up when you are done. Type 0 if the finished face is Z0.'); u.dep = yield N(q('srv'), 'SRV-Z?', 'How much stock to face off. Like .01.', pos('Type how much stock to take off.')); u.z = R5(fz + u.dep); }
+    else {
+      u.z = yield N(q('z'), ang ? 'Z AT TOP OF SLOPE?' : 'START Z?', ang ? 'Where the angle begins. Type 0 if that is Z0.' : 'The surface the tool starts cutting into. Type 0 if the top of the part is Z0.');
+      u.dep = yield N(q('dep'), { drill: 'HOLE DEPTH?', tap: 'TAP DEPTH?', ptap: 'TAP DEPTH?', bore: 'BORE DEPTH?' }[k] || (ang ? 'SLOPE DEPTH?' : 'CUT DEPTH?'), 'How deep from there. No minus sign needed.', pos('Type a depth bigger than 0, with no minus sign.'));
+    }
     if (k === 'drill') { u.pt = yield P(q('pt'), 'DRILL POINT?', [['118', '118°'], ['135', '135°'], ['140', '140°'], ['tip', 'DEPTH IS TO THE TIP']], 'Your depth is to the full diameter, and the tip gets added.'); u.peck = yield N(q('peck'), 'PECK DEPTH?', 'Type 0 for no peck.', v => v >= 0 ? '' : 'Type 0 or more.'); }
     if (tap) { u.met = (yield P(q('met'), 'TAP TYPE?', [['in', 'INCH'], ['mm', 'METRIC']])) === 'mm'; u.th = yield N(q('th'), 'NOMINAL SIZE OF TAP?', u.met ? 'Like 6-1 for M6 x 1.' : 'Like 1/4-20 or 10-24.', v => thread(v) && thread(v)[1] > 0 && tapDia(v, u.met) > 0 && (!u.met || !/\//.test(v)) ? '' : u.met ? 'Type it like 6-1.' : 'Type it like 1/4-20.', true); if (k === 'ptap') u.peck = yield N(q('peck'), 'PECK DEPTH?', 'How far it taps before it backs up.', v => v > 0 && v <= u.dep ? '' : 'More than 0, and not more than the tap depth.'); }
     if (k === 'bore') { u.bd = yield N(q('bd'), 'BORE DIAMETER?', 'The finished size.', pos('Type the diameter.')); }
@@ -111,7 +115,7 @@ function write(g) {
       const at = (p, q) => along ? [p, q] : [q, p]; note(`FACE MILL ${size}`); notes.push(sp); head(...at(lo, row(0))); say(`Z${c(zc)}`);
       const pass = []; for (let j = 0; j < rows; j++) { if (j) pass.push(`${B}${c(row(j))}`); pass.push(`${A}${c(j % 2 ? lo : hi)}`); }
       if (m === 1) say(`G1 Z${c(u.z - u.dep)} F${c(F, 1)}`, ...pass); else say('#100=0', `WHILE[#100LT${m}]DO1`, '#100=#100+1', `G0 X${c(at(lo, row(0))[0])} Y${c(at(lo, row(0))[1])}`, `G1 ${zz(u.z, `#100*${c(u.dep)}/${m}`)} F${c(F, 1)}`, ...pass, `G0 Z${c(zc)}`, 'END1');
-      tail(); warn.push(`${n}: it ends at Z${c(u.z - u.dep)}. The cutter runs ${show(e)} past the part in ${A}, so keep clamps and stops low.`);
+      tail(); warn.push(`${n}: the stock starts at Z${c(u.z)} and the finished face is Z${c(u.z - u.dep)}. The cutter runs ${show(e)} past the part in ${A}, so keep clamps and stops low.`);
     } else if (k === 'bore') {
       const r = u.d / 2, rf = (u.bd - u.d) / 2, rr = rf - .01; let r1 = Math.min(.45 * u.d, rr); if (rr - r1 < .005) r1 = rr;
       const m = r1 === rr ? 1 : Math.ceil((rr - r1) / u.ae - 1e-9) + 1, s = m > 1 ? (rr - r1) / (m - 1) : 0, t = Math.ceil(u.dep / u.step - 1e-9), top = u.z + .05, fx = p => `F[${c(F, 1)}*${p}/[${p}+${c(r)}]]`, deep = Math.floor(rf / (rf + r) * F * 10) / 10 || .1;
