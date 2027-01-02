@@ -6,12 +6,14 @@
 // To add a problem, copy everything from one { to its matching }, paste it below, and change the words between the quotes.
 //
 //   problem  what you see on the part or hear at the machine
+//   group    the heading it sits under: 'Milling', 'Drilling', 'Tapping' or 'Boring'. A new word makes a new heading
 //   machine  'Mill', 'Lathe' or 'Any'
 //   checks   look: what to check    why: how it causes the problem    fix: what to do about it
 //   from     the guides it came from, each with a name and a link. For your own, write [['Shop floor experience']]
 const FIXES = [
   {
     problem: "Chatter when milling",
+    group: "Milling",
     machine: "Mill",
     checks: [
       { look: "Is the tool worn?", why: "A dull edge pushes harder, and the push starts the shaking.", fix: "Look at the edges and change the tool if they are worn." },
@@ -25,6 +27,7 @@ const FIXES = [
   },
   {
     problem: "Rough finish when milling",
+    group: "Milling",
     machine: "Mill",
     checks: [
       { look: "Is the tool worn?", why: "A dull edge tears the metal instead of slicing it.", fix: "Change to a fresh tool for the finish pass." },
@@ -35,7 +38,18 @@ const FIXES = [
     from: [["Harvey Tool end mill guide", "https://harveytool.com/resources/troubleshooting-guide"]]
   },
   {
+    problem: "Burrs after milling",
+    group: "Milling",
+    machine: "Mill",
+    checks: [
+      { look: "Is the tool dull?", why: "A dull edge pushes metal over the side instead of cutting it off.", fix: "Change to a sharp tool." },
+      { look: "Is it the right tool for the metal?", why: "The wrong cutting angle pushes instead of slices.", fix: "Use a tool made for that material." }
+    ],
+    from: [["Harvey Tool end mill guide", "https://harveytool.com/resources/troubleshooting-guide"]]
+  },
+  {
     problem: "End mill keeps breaking",
+    group: "Milling",
     machine: "Mill",
     checks: [
       { look: "Is the feed or chip load too high?", why: "Every tooth is taking a bigger bite than it can hold.", fix: "Lower the feed. Check it with Feed per tooth in Shop jobs." },
@@ -47,6 +61,7 @@ const FIXES = [
   },
   {
     problem: "End mill edges are chipping",
+    group: "Milling",
     machine: "Mill",
     checks: [
       { look: "Is the feed too high going in?", why: "The first hit is the hardest one on the edge.", fix: "Slow the feed as it enters the cut." },
@@ -58,6 +73,7 @@ const FIXES = [
   },
   {
     problem: "Chips are packing in the cut",
+    group: "Milling",
     machine: "Mill",
     checks: [
       { look: "Is coolant or air reaching the cut?", why: "Chips need something to push them out.", fix: "Aim it at the cut and use more of it." },
@@ -68,6 +84,7 @@ const FIXES = [
   },
   {
     problem: "End mill pushes off or wanders",
+    group: "Milling",
     machine: "Mill",
     checks: [
       { look: "Is the tool too long?", why: "The cut pushes it sideways, most at the tip.", fix: "Hold it shorter, or lower the feed." },
@@ -77,16 +94,8 @@ const FIXES = [
     from: [["Harvey Tool end mill guide", "https://harveytool.com/resources/troubleshooting-guide"]]
   },
   {
-    problem: "Burrs after milling",
-    machine: "Mill",
-    checks: [
-      { look: "Is the tool dull?", why: "A dull edge pushes metal over the side instead of cutting it off.", fix: "Change to a sharp tool." },
-      { look: "Is it the right tool for the metal?", why: "The wrong cutting angle pushes instead of slices.", fix: "Use a tool made for that material." }
-    ],
-    from: [["Harvey Tool end mill guide", "https://harveytool.com/resources/troubleshooting-guide"]]
-  },
-  {
     problem: "Drilled hole is too big",
+    group: "Drilling",
     machine: "Any",
     checks: [
       { look: "Is the drill longer than it needs to be?", why: "A long drill wobbles before it settles.", fix: "Use the shortest drill that reaches." },
@@ -98,6 +107,7 @@ const FIXES = [
   },
   {
     problem: "Drilled hole is off location",
+    group: "Drilling",
     machine: "Any",
     checks: [
       { look: "Running high speed steel or cobalt? Spot the hole first.", why: "These drills flex, so the tip can walk before it bites. A spot gives it a true place to start.", fix: "Spot every hole that has to hold location. Many carbide drills are made to start on their own, so for those, go by what the drill maker says." },
@@ -111,6 +121,7 @@ const FIXES = [
   },
   {
     problem: "Drill keeps breaking",
+    group: "Drilling",
     machine: "Any",
     checks: [
       { look: "Are chips clearing?", why: "Packed chips lock the drill in the hole.", fix: "Peck, or improve the coolant." },
@@ -123,6 +134,7 @@ const FIXES = [
   },
   {
     problem: "Tap keeps breaking",
+    group: "Tapping",
     machine: "Any",
     checks: [
       { look: "Measure the hole. Is it too small or too shallow?", why: "A small hole loads the whole tap, and a shallow one lets it hit bottom.", fix: "Check the drill size in this app. Measure depth from where the hole is full size, not from the drill tip." },
@@ -136,6 +148,7 @@ const FIXES = [
   },
   {
     problem: "Bore is tapered",
+    group: "Boring",
     machine: "Any",
     checks: [
       { look: "Is the edge wearing out before it reaches the end?", why: "Heat and time in the cut wear it down, so the size changes as it goes.", fix: "Put in a fresh insert. Then try a little less speed, or more feed so it spends less time in the cut." },
@@ -145,6 +158,7 @@ const FIXES = [
   },
   {
     problem: "Bore is out of round",
+    group: "Boring",
     machine: "Any",
     checks: [
       { look: "Was it round before the finish pass?", why: "A single-point finish tool follows the hole it is given. It does not fix it.", fix: "Get the roughed hole round first." },
@@ -156,6 +170,7 @@ const FIXES = [
   },
   {
     problem: "Bore size keeps changing",
+    group: "Boring",
     machine: "Any",
     checks: [
       { look: "Is the last cut the same depth as your test cut?", why: "The tool bends by a different amount when the cut changes.", fix: "Leave the same stock both times. BIG gives this example: leave .020, take .010, measure, adjust, then take the last .010." },
