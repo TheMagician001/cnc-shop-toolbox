@@ -128,7 +128,7 @@ function codeAnswer(v) {
 function drawCode() {
   if (!codeOk) {
     $('keys').hidden = true; $('ask').textContent = ''; $('steps').innerHTML = ''; $('back').textContent = '‹ Home';
-    $('pic').innerHTML = `<div class="refo cau" role="alert"><b>⚠ CAUTION</b><p>This is only a prototype. AI makes mistakes.</p><p>Copying and pasting code you don't understand is dangerous. Mistakes can crash the machine, causing severe damage to the equipment and potential harm to the operator.</p><p>Always understand what you're doing. Take precautions. Proceed with caution.</p><p><strong>Double check and verify everything.</strong></p></div><button id="ok">I UNDERSTAND</button>`;
+    $('pic').innerHTML = `<div class="refo cau" role="alert"><b>⚠ CAUTION</b><p>This is only a prototype. AI makes mistakes.</p><p>Copying and pasting code you don't understand is dangerous. Mistakes can crash the machine, causing severe damage to the equipment and potential harm to the operator.</p><p>Always understand what you're doing. Take precautions. Proceed with caution.</p><p><strong>Double-check and verify everything.</strong></p></div><button id="ok">I UNDERSTAND</button>`;
     $('ok').onclick = () => { codeOk = true; draw(); scrollTo(0, 0); }; return;
   }
   const C = S.code, p = MC.play(C.ans, parse); C.ans = p.past.map(x => [x[0].id, x[1]]); if (C.edit !== null && C.edit >= p.past.length) C.edit = null;

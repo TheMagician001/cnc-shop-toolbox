@@ -24,13 +24,13 @@ function* flow() {
   const g = { units: [] };
   g.mach = yield P('mach', 'WHICH CONTROL?', [['maz', 'MAZATROL EIA', 'Ends with M99'], ['fan', 'FANUC', 'Ends with M30']]);
   g.o = yield N('o', 'PROGRAM NUMBER?', 'Pick one that is not used on the machine.', whole(1, 7999));
-  if (g.mach === 'fan') g.off = yield P('off', 'WORK OFFSET?', ['G54', 'G55', 'G56', 'G57', 'G58', 'G59'], 'The one you touched the part off with.');
+  if (g.mach === 'fan') g.off = yield P('off', 'WORK OFFSET?', ['G54', 'G55', 'G56', 'G57', 'G58', 'G59'], 'The one you used to touch off the part.');
   g.zero = yield P('zero', 'WHERE IS X0 Y0?', Object.entries(ZERO), 'This only goes in the notes at the top.');
   for (let i = 0; ; i++) {
     const u = { T: 0 }, q = n => i + '.' + n, M = MACH[g.mach];
     const fam = yield P(q('fam'), `UNIT ${i + 1}?`, [['pt', 'POINT', 'Drill, circle mill, tap'], ['ln', 'LINE', 'Center, left, right'], ['fc', 'FACE', 'Face mill'], ['an', 'ANGLE', 'Angled face in steps']]);
     const tp = (k, n) => g.mach === 'fan' ? [k, n] : [k, n, 'Waiting on your Mazak tapping code', true];
-    u.k = fam === 'pt' ? yield P(q('k'), 'WHICH POINT UNIT?', [['drill', 'DRILLING'], ['circ', 'CIRC MIL', 'Round holes, bored jaws'], tp('tap', 'TAPPING'), tp('ptap', 'PECK TAPPING')]) : fam === 'ln' ? yield P(q('k'), 'WHICH LINE UNIT?', [['lft', 'LINE LFT', 'Tool on the left'], ['ctr', 'LINE CTR', 'Tool on the line'], ['rgt', 'LINE RGT', 'Tool on the right']], 'Left and right are as you look along the cut.') : fam === 'fc' ? 'face' : yield P(q('k'), 'WHICH TOOL?', [['ball', 'BALL MILL'], ['button', 'BUTTON CUTTER'], ['square', 'SQUARE END MILL']]);
+    u.k = fam === 'pt' ? yield P(q('k'), 'WHICH POINT UNIT?', [['drill', 'DRILLING'], ['circ', 'CIRC MIL', 'Round holes, bored jaws'], tp('tap', 'TAPPING'), tp('ptap', 'PECK TAPPING')]) : fam === 'ln' ? yield P(q('k'), 'WHICH LINE UNIT?', [['lft', 'LINE LFT', 'Tool on the left'], ['ctr', 'LINE CTR', 'Tool on the line'], ['rgt', 'LINE RGT', 'Tool on the right']], 'Picture yourself looking along the cut from start to end.') : fam === 'fc' ? 'face' : yield P(q('k'), 'WHICH TOOL?', [['ball', 'BALL MILL'], ['button', 'BUTTON CUTTER'], ['square', 'SQUARE END MILL']]);
     const k = u.k, tap = k === 'tap' || k === 'ptap', ang = fam === 'an';
     // Facing asks for the finished face and SRV-Z, the way a Mazatrol facing unit does. The stock top is worked out from those.
     if (k === 'face') { const fz = yield N(q('fz'), 'FINISHED FACE Z?', 'Where the face ends up when you are done. Type 0 if the finished face is Z0.'); u.dep = yield N(q('srv'), 'SRV-Z?', 'How much stock to face off. Like .01.', pos('Type how much stock to take off.')); u.z = R5(fz + u.dep); }
@@ -38,7 +38,7 @@ function* flow() {
       u.z = yield N(q('z'), ang ? 'Z AT TOP OF SLOPE?' : 'START Z?', ang ? 'Where the angle begins. Type 0 if that is Z0.' : 'The surface the tool starts cutting into. Type 0 if the top of the part is Z0.');
       u.dep = yield N(q('dep'), { drill: 'HOLE DEPTH?', tap: 'TAP DEPTH?', ptap: 'TAP DEPTH?', circ: 'HOLE DEPTH?' }[k] || (ang ? 'SLOPE DEPTH?' : 'CUT DEPTH?'), 'How deep from there. No minus sign needed.', pos('Type a depth bigger than 0, with no minus sign.'));
     }
-    if (k === 'drill') { u.pt = yield P(q('pt'), 'DRILL POINT?', [['118', '118°'], ['135', '135°'], ['140', '140°'], ['tip', 'DEPTH IS TO THE TIP']], 'Your depth is to the full diameter, and the tip gets added.'); u.peck = yield N(q('peck'), 'PECK DEPTH?', 'Type 0 for no peck.', v => v >= 0 ? '' : 'Type 0 or more.'); }
+    if (k === 'drill') { u.pt = yield P(q('pt'), 'DRILL POINT?', [['118', '118°'], ['135', '135°'], ['140', '140°'], ['tip', 'DEPTH IS TO THE TIP']], 'Your depth is to the full diameter. The app adds the length of the tip.'); u.peck = yield N(q('peck'), 'PECK DEPTH?', 'Type 0 for no peck.', v => v >= 0 ? '' : 'Type 0 or more.'); }
     if (tap) { u.met = (yield P(q('met'), 'TAP TYPE?', [['in', 'INCH'], ['mm', 'METRIC']])) === 'mm'; u.th = yield N(q('th'), 'NOMINAL SIZE OF TAP?', u.met ? 'Like 6-1 for M6 x 1.' : 'Like 1/4-20 or 10-24.', v => thread(v) && thread(v)[1] > 0 && tapDia(v, u.met) > 0 && (!u.met || !/\//.test(v)) ? '' : u.met ? 'Type it like 6-1.' : 'Type it like 1/4-20.', true); if (k === 'ptap') u.peck = yield N(q('peck'), 'PECK DEPTH?', 'How far it taps before it backs up.', v => v > 0 && v <= u.dep ? '' : 'More than 0, and not more than the tap depth.'); }
     if (k === 'circ') {
       u.how = yield P(q('how'), 'TORNADO OR STEP OUT?', [['tor', 'TORNADO', 'Spirals down at the finished size'], ['out', 'STEP OUT', 'Spirals down in the middle, then works out']]);
@@ -50,7 +50,7 @@ function* flow() {
     if (!tap) u.d = yield N(q('d'), k === 'drill' ? 'DRILL DIAMETER?' : k === 'ball' ? 'BALL MILL DIAMETER?' : k === 'face' || k === 'button' ? 'CUTTER DIAMETER?' : 'END MILL DIAMETER?', k === 'circ' ? `It has to fit in the ${show(u.bd)} hole.` : 'In inches. Fractions work.', v => !(v > 0 && v <= 12) ? 'Type the diameter.' : k === 'circ' && (u.bd - v) / 2 - .01 < .1 * v ? 'Too big for this hole. Use a smaller end mill.' : '');
     // A tornado with a small end mill leaves metal standing in the middle. That can be fine, so it only warns.
     u.post = k === 'circ' && u.how === 'tor' ? Math.max(0, R5(u.bd - 2 * u.d)) : 0; if (u.post <= u.pre + 1e-9) u.post = 0;
-    if (u.post) yield P(q('post'), `THIS LEAVES A ${show(u.post)} INCH POST`, [['ok', 'GO AHEAD', 'I know it is there']], `Any solid metal in the middle ${show(u.post)} inches stays standing. Press Back to use a bigger end mill, ${show(Math.ceil((u.bd - u.pre) / 2 * 1e3 - 1e-6) / 1e3)} or more, or to pick STEP OUT.`);
+    if (u.post) yield P(q('post'), `THIS LEAVES A POST ${show(u.post)} IN. WIDE`, [['ok', 'GO AHEAD', 'I know it is there']], `Any solid metal in the middle ${show(u.post)} inches stays standing. Press Back to use a bigger end mill, ${show(Math.ceil((u.bd - u.pre) / 2 * 1e3 - 1e-6) / 1e3)} or more, or to pick STEP OUT.`);
     if (k === 'button') u.ins = yield N(q('ins'), 'INSERT DIAMETER?', 'The round insert, not the whole cutter.', v => v > 0 && v < u.d ? '' : 'It has to be smaller than the cutter.');
     u.sfm = yield N(q('sfm'), 'C-SP? (SFM)', k === 'drill' ? 'Drill speed in Shop jobs has starting numbers.' : tap ? 'Surface speed of the tap.' : 'Safe start in Shop jobs has starting numbers.', v => !(v > 0 && v <= 5000) ? 'Type the surface speed.' : '');
     if (!tap) u.fr = yield N(q('fr'), 'FR? (INCH PER REV)', k === 'drill' ? 'Like .004.' : 'Chip per tooth × number of teeth.', v => v > 0 && v <= .25 ? '' : 'Type the feed per rev. It should be a small number, like .008.');
@@ -82,7 +82,7 @@ const rpmOf = (sfm, d) => Math.max(1, Math.round(sfm * 12 / (Math.PI * d)));
 function slope(u) {
   const Rc = u.d / 2, r = u.k === 'ball' ? Rc : u.k === 'button' ? u.ins / 2 : 0, [U, V, dir] = DIRS[u.q], A = rad(u.A), n = 2 * Math.ceil((u.dep / u.s + 1) / 2 - 1e-9), dz = u.dep / (n - 1), du = dz / Math.tan(A), along = dz / Math.sin(A);
   if (r && along > r) return { err: 'Too big for this tool and angle. Use a smaller step.' };
-  if (du > u.d * .9) return { err: 'At this angle, that steps over wider than the tool. Use a smaller step.' };
+  if (du > u.d * .9) return { err: 'At this angle, that step moves over farther than the tool is wide. Use a smaller step.' };
   const shift = Rc - r + r * Math.sin(A), drop = r * (1 - Math.cos(A)), wide = u.dep / Math.tan(A);
   return { U, V, dir, r, n, wide, dz, du, shift, drop, ridge: r ? r - Math.sqrt(r * r - along * along / 4) : dz * Math.cos(A), side: Math.max(0, (wide - shift - Rc) * Math.tan(A)), lo: Math.min(u.a, u.b) - Rc - .1, hi: Math.max(u.a, u.b) + Rc + .1, start: u.T0 + dir * shift, deep: u.z - u.dep - drop };
 }
@@ -108,7 +108,7 @@ function write(g) {
       note(`TAP ${u.met ? 'M' : ''}${u.th} ${c(nom)} DIA`); notes.push(`(${c(u.sfm)} SFM ${t.s} RPM)`); head(...u.holes[0]);
       say(`M29 S${t.s}`, `G98 G84 Z${c(u.z - u.dep)} R${c(u.z + .2)}${k === 'ptap' ? ` Q${c(u.peck)}` : ''} F${c(t.F, 2)}`, ...u.holes.slice(1).map(h => `X${c(h[0])} Y${c(h[1])}`)); tail(true);
       u.tap = { ...t, pitch, nom }; warn.push(`${n}: compare the M29 and G84 lines with a tapping program that already runs on your machine.`, `${n}: the tap goes to Z${c(u.z - u.dep)}. The drilled hole has to be deeper than that.`);
-      if (k === 'ptap') warn.push(`${n}: a setting in the control (parameter 5200, bit 5) decides if the tap backs all the way out or just a little. Watch the first hole.`);
+      if (k === 'ptap') warn.push(`${n}: a setting in the control (parameter 5200, bit 5) decides whether the tap backs all the way out or just a little. Watch the first hole.`);
     } else if (k === 'ctr' || k === 'lft' || k === 'rgt') {
       const L = Math.hypot(u.x2 - u.x1, u.y2 - u.y1), a = (u.x2 - u.x1) / L, b = (u.y2 - u.y1) / L, r = u.d / 2, s = k === 'ctr' ? 0 : k === 'lft' ? r : -r, e = r + .1, X1 = u.x1 - b * s - a * e, Y1 = u.y1 + a * s - b * e, X2 = u.x2 - b * s + a * e, Y2 = u.y2 + a * s + b * e, m = Math.ceil(u.dep / u.step - 1e-9);
       note(`END MILL ${size}`); notes.push(sp); head(X1, Y1); say(`Z${c(zc)}`);
@@ -151,7 +151,7 @@ function write(g) {
   });
   if (!fan) warn.unshift('Call it from your main program with M98 P' + g.o + '. The main program sets the work zero' + (change ? '.' : ' and loads the tool.'));
   warn.push('M9 is used to shut off all coolant and air. Confirm that on your machine.');
-  return { code: [`O${String(g.o).padStart(4, '0')}`, `(${M.name}${g.off ? ' ' + g.off : ''})`, `(X0 Y0 ${ZERO[g.zero]})`, ...notes, ...out, 'G90', fan ? 'M30' : 'M99'].join('\n'), warn };
+  return { code: [`O${String(g.o).padStart(4, '0')}`, `(${M.name}${g.off ? ' ' + g.off : ''})`, `(X0 Y0 ${ZERO[g.zero]})`, ...notes, ...out, 'G90', fan ? 'M30' : 'M99'].join('\n'), warn: warn.map(x => x.replace(/^(UNIT \d+: )([a-z])/, (_, a, b) => a + b.toUpperCase())) };
 }
 
 // ---------- a small control that reads the finished code ----------
